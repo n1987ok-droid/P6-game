@@ -272,7 +272,7 @@ function potion(el,c){
   if(picked.length===2)answer(q.need.every(n=>picked.includes(n)));
 }
 const YES=['ทดลองสำเร็จ!','ร้านรุ่ง!','ผีหายไปแล้ว!','ประตูเปิด!','ได้ชิ้นส่วนแผนที่!'],NO=['น้ำยาระเบิด! 💥','ร้านเจ๊ง! 💸','ผีไล่แล้ว! 👻','ประตูปิด! 🚪','หลงทาง! 🧭'];
-const isAd=u=>u.name===ADMIN.name;
+const isAd=u=>u.name===ADMIN.name||(!!window._adm&&!!u&&u.name===me);
 const lv=u=>isAd(u)?100:Math.min(100,1+((u.xp??u.best)/100|0));
 const coin=u=>isAd(u)?'∞':u.coins||0;
 function addScore(n){const u=U();u.xp=(u.xp??u.best)+n;u.score+=n;u.best=Math.max(u.best,u.score)}
@@ -568,7 +568,7 @@ rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
   localHome();
 })();
 let isAdm=false;
-async function checkAdm(){const {data}=await sb.from('admins').select('id').eq('id',myId);isAdm=!!(data&&data.length)}
+async function checkAdm(){const {data}=await sb.from('admins').select('id').eq('id',myId);isAdm=!!(data&&data.length);window._adm=isAdm}
 const isPremR=r=>(r.data.prem||0)>Date.now(),banOnR=r=>!!(r.data.ban&&r.data.ban.until>Date.now());
 async function editPlayer(id,fn){const {data,error}=await sb.from('players').select('data').eq('id',id).single();if(error)return false;const d=fn(data.data||{});const {error:e2}=await sb.from('players').update({data:d}).eq('id',id);return !e2}
 async function oDecide(id,ok){const r=await editPlayer(id,s=>{if(!s.req)return s;const at=s.req.at,{req,...rest}=s;rest.decided={at};if(ok){rest.prem=Math.max(Date.now(),rest.prem||0)+30*864e5;if(req.sale)rest.fr=[...new Set([...(rest.fr||[]),'black'])]}else{rest.inbox=[...(rest.inbox||[]).slice(-29),{id:'r'+at,amt:req.coins||0}]}return rest});admin(r?(ok?'อนุมัติแล้ว ✅':'ปฏิเสธแล้ว (คืนเหรียญให้แล้ว)'):'ไม่สำเร็จ ลองใหม่')}
