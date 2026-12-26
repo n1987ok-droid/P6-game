@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมปัจฉิม ป.6 โรงเรียนตลาดบางบ่อ</title>
+<meta name="claude:search" content="เกมตอบคำถามการ์ตูนภาษาไทยสำหรับมือถือ ผ่านด่านวิทย์ คณิต ไทย อังกฤษ สังคม และบอสใหญ่ มีสมัครชื่อในเกม อันดับคะแนน และแผงแอดมิน">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#bfe9ff;--card:#fff;--ink:#24305e;--a:#ffcf33;--b:#7c5cff;--g:#22b96b;--r:#f0475b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171b3d;--card:#262d5c;--ink:#f3f4ff}}
+:root[data-theme=dark]{--bg:#171b3d;--card:#262d5c;--ink:#f3f4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Mitr,sans-serif}
+main{max-width:440px;margin:auto;padding:16px;text-align:center}
+h1{font-size:28px;margin:8px 0}h2{margin:8px 0}
+.c{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 6px 0 var(--ink)}
+button,input{font:inherit;width:100%;min-height:56px;border-radius:16px;border:3px solid var(--ink);margin:7px 0;padding:8px 14px}
+input{background:var(--card);color:var(--ink)}
+button{background:var(--a);color:#24305e;font-weight:600;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:none}
+button.p{background:var(--b);color:#fff}button.w{background:var(--card);color:var(--ink)}button.d{background:var(--r);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:72px;line-height:1.3}
+.msg{min-height:28px;font-weight:600}
+.on{outline:5px solid var(--g)}
+#boss{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:9;overflow:auto}
+#boss .c{width:100%;max-width:400px;text-align:center}
+.boom{animation:boom .5s}
+@keyframes boom{25%{transform:translateX(-14px) scale(1.05);background:var(--r)}50%{transform:translateX(14px)}75%{transform:translateX(-8px)}}
+.fx{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:20;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+progress{width:100%;height:20px;accent-color:var(--r)}
+@media(prefers-reduced-motion:reduce){.boom{animation:none}.fx{display:none}}
+body.lab{min-height:100vh;background:radial-gradient(circle at 50% 0,#fff5,transparent 55%),repeating-linear-gradient(90deg,#8883 0 2px,transparent 2px 56px),repeating-linear-gradient(0deg,#8883 0 2px,transparent 2px 56px),linear-gradient(var(--bg) 0 76%,#c08455 76%,#6f4127) fixed}
+button.flask{position:relative;overflow:hidden;height:150px;margin:18px auto 7px;width:78%;border-radius:18px 18px 48px 48px;background:linear-gradient(transparent 38%,var(--l) 38%);color:var(--ink);box-shadow:inset -10px -8px 18px #0004,inset 8px 0 14px #fff8,0 8px 12px #0005}
+.flask span{position:absolute;left:12%;right:12%;bottom:14px;background:var(--card);border-radius:10px;font-size:16px}
+.flask::after{content:'';position:absolute;top:0;bottom:0;width:14px;left:-30px;background:#fff7;transform:skewX(-15deg);animation:shine 3s infinite}
+.flask i{position:absolute;bottom:40px;left:25%;width:10px;height:10px;border-radius:50%;background:#fffa;animation:bub 1.4s infinite ease-in}
+.flask i:nth-child(2){left:50%;width:7px;height:7px;animation-delay:.5s}.flask i:nth-child(3){left:70%;animation-delay:.9s}
+.smoke{position:relative;font-size:64px}.smoke i{position:absolute;left:calc(50% - 18px);top:0;width:36px;height:36px;border-radius:50%;background:#aab4;filter:blur(8px);animation:smoke 2.4s infinite}
+.smoke i:nth-child(2){animation-delay:.8s}.smoke i:nth-child(3){animation-delay:1.6s}
+@keyframes bub{to{transform:translateY(-60px);opacity:0}}
+@keyframes shine{60%,100%{left:130%}}
+@keyframes smoke{to{transform:translate(20px,-55px) scale(2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.flask i,.flask::after,.smoke i{animation:none;display:none}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:3px solid var(--ink);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.nav button{border:0;box-shadow:none;background:none;color:var(--ink);font-size:13px;padding:2px;margin:0;line-height:1.3}.nav b{display:block;font-size:24px}
+main:has(.nav){padding-bottom:100px}
+.top{display:flex;gap:8px;align-items:center;font-weight:600}.top span{background:var(--card);border-radius:20px;padding:4px 12px;white-space:nowrap}.top progress{flex:1;min-width:0;accent-color:var(--b)}
+.map{position:relative;height:440px;margin:12px -8px;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse 34% 20% at 50% 48%,#d9c59a 98%,transparent),linear-gradient(90deg,transparent 45%,#d9c59a 45% 55%,transparent 55%),linear-gradient(#17285c 0 12%,#aebfe6 12%)}
+.map button{position:absolute;width:auto;min-height:0;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;margin:0;padding:0;color:#24305e}
+.map button:active{transform:translate(-50%,-48%)}
+.map b{display:block;font-size:52px;line-height:1.1;filter:drop-shadow(0 8px 3px #0005)}
+.map small{display:block;background:#fff8e8;border:3px solid var(--k);color:#24305e;border-radius:18px;padding:0 9px;font-size:14px;white-space:nowrap}
+.deco{position:absolute;font-size:30px;filter:drop-shadow(0 5px 2px #0004)}
+#hero{position:absolute;left:50%;top:315px;transform:translate(-50%,-50%);font-size:36px;transition:.6s;text-align:center;pointer-events:none;line-height:1.1}#hero small{display:block;font-size:12px;background:#fff;color:#24305e;border-radius:10px;padding:0 6px}
+.lux{background:linear-gradient(160deg,#0d0b08,#2c220c);color:#ffe9a8;border-color:#d9a829;box-shadow:0 6px 0 #8a6a12}
+button.gold{background:linear-gradient(120deg,#ffe9a0,#d9a829,#fff0b5);color:#2a1d00}
+.qr{width:150px;height:150px;margin:8px auto;border:8px solid #fff;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/30px 30px}
+.spin{display:inline-block;font-size:80px;animation:sp .4s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.ray{position:fixed;inset:-50%;z-index:19;pointer-events:none;background:repeating-conic-gradient(#ffd84dcc 0 8deg,transparent 8deg 24deg);animation:ray 2.2s ease-out forwards}@keyframes ray{from{transform:scale(.1)}70%{opacity:1}to{transform:rotate(90deg) scale(1.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.spin,.ray{animation:none}.ray{display:none}}
+select{width:100%;min-height:52px;font:inherit;border-radius:16px;border:3px solid var(--ink);margin:7px 0;background:var(--card);color:var(--ink)}
+body{font-size:15px}main{max-width:400px;padding:12px}h1{font-size:22px}h2{font-size:18px}
+.c{padding:10px 12px;margin:8px 0;border-width:2px;border-radius:16px;box-shadow:0 4px 0 var(--ink)}
+button,input,select{min-height:42px!important;margin:5px 0;padding:5px 10px;border-width:2px;border-radius:12px}
+button{box-shadow:0 3px 0 var(--ink)}.nav button{box-shadow:none;font-size:11px;padding:1px;margin:0}.nav b{font-size:19px}
+.big{font-size:48px}.spin,#reel{font-size:52px!important}.smoke{font-size:44px}
+button.flask{height:108px;width:66%;margin:10px auto 5px;border-radius:14px 14px 36px 36px}.flask span{font-size:13px;bottom:10px}.flask i{bottom:30px}
+.map{height:420px}.map button{min-height:0!important;margin:0;padding:0;box-shadow:none}.map b{font-size:36px!important}.map small{font-size:12px;border-width:2px;padding:0 7px}
+.deco{font-size:22px}#hero{font-size:26px}
+main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.map b{animation:bob 2.4s ease-in-out infinite}.map button:nth-of-type(even) b{animation-delay:-1.2s}@keyframes bob{50%{transform:translateY(-6px)}}
+.map small{position:relative}#hero{animation:hop .8s ease-in-out infinite}@keyframes hop{50%{translate:0 -7px}}
+.map::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 80px,#fff,transparent),radial-gradient(3px 3px at 150px 20px,#fffc,transparent);background-size:180px 120px;animation:snow 6s linear infinite}@keyframes snow{to{background-position:60px 240px,-60px 360px,0 480px}}
+.big{animation:bob 2s ease-in-out infinite}.gold{background-size:200%!important;animation:gleam 3s linear infinite}@keyframes gleam{50%{background-position:100% 0}}
+#msg:not(:empty){animation:pop .4s}@keyframes pop{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){main>*,.map b,#hero,.map::after,.big,.gold,#msg{animation:none!important}.map::after{display:none}}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cats button{font-size:13px;margin:0;padding:4px}
+.podium{display:flex;align-items:flex-end;gap:6px;margin:10px 0;padding:14px 8px 20px;border:3px solid #d9a829;border-radius:20px;background:radial-gradient(circle at 50% 100%,#8a2432,#2b1022 75%)}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tag{background:#fff8e8;color:#24305e;border-radius:12px;padding:3px 6px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.blk{width:100%;border-radius:8px 8px 0 0;font:600 22px Mitr,sans-serif;color:#5a3b00;display:grid;place-items:center}
+.b0{height:90px;background:linear-gradient(#ffe45c,#e3a90f)}.b1{height:62px;background:linear-gradient(#fff,#b9c2d0)}.b2{height:44px;background:linear-gradient(#ffb25c,#b9641c)}
+.row{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 0}
+.side{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg)}
+[onclick^="adminForm"],[onclick^="chat("],[onclick^="shop("],[onclick^="report("],[onclick^="tipScreen"],[onclick^="authForm(0);say"]{display:none!important}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="boss"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const ADMIN={name:'ADMIN',hash:'975554e83a97dd7af845549217f13eadff4ed40dd9a0b7d9f963a676d452cae7'};
+const KEY='schoolAdv';
+let db={users:{},boss:0,sound:true};
+const load=()=>{try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}};
+let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+load();
+let me=null,q=null,picked=[],lock=false,bossTimer=0,boss={n:0,ok:0};
+const $=s=>document.querySelector(s),U=()=>db.users[me];
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rand=a=>a[Math.random()*a.length|0],mix=a=>[...a].sort(()=>Math.random()-.5);
+const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+const show=h=>{document.body.className='';if(me&&!/id="card"|Game Over|YOU WIN/.test(h))h+=nav();$('#app').innerHTML=h;scrollTo(0,0)};
+const say=t=>$('#msg').textContent=t;
+let ac;
+function beep(ok){
+  if(!db.sound)return;
+  try{ac=ac||new AudioContext();ac.resume();
+    (ok?[523,659,784]:[220,150,90]).forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;
+      o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)});
+  }catch(e){}
+}
+function sfx(boom){
+  if(!db.sound)return;
+  try{ac=ac||new AudioContext();ac.resume();const t=ac.currentTime,d=boom?.6:.15,g=ac.createGain();let s;
+    if(boom){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);s=ac.createBufferSource();s.buffer=b}
+    else{s=ac.createOscillator();s.frequency.setValueAtTime(300,t);s.frequency.exponentialRampToValueAtTime(900,t+d)}
+    g.gain.value=boom?.3:.12;s.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+d);
+  }catch(e){}
+}
+const soundBtn=()=>btn(db.sound?'🔊 เสียงเปิดอยู่':'🔇 เสียงปิดอยู่','db.sound=!db.sound;save();this.textContent=db.sound?\'🔊 เสียงเปิดอยู่\':\'🔇 เสียงปิดอยู่\'','w');
+
+let combo=0,t0=0;
+function party(n=14){for(let i=0;i<n;i++){const e=document.createElement('span');e.className='fx';e.textContent=rand(['⭐','🎉','✨','🎈','🍬']);e.style.left=Math.random()*92+'vw';e.style.animationDelay=Math.random()*.4+'s';document.body.append(e);setTimeout(()=>e.remove(),1900)}}
+function home(){if(me!==ADMIN.name)delete db.last;me=null;combo=0;save();show(`<div class="big">🏫</div><h1>เกมปัจฉิม ป.6<br>โรงเรียนตลาดบางบ่อ</h1><div class="c">🎓 เกมของพี่ๆ ป.6 รุ่นปัจฉิม 2569 เท่านั้น!</div>${canSave()?'':'<div class="c">⚠️ เปิดแบบนี้เซฟเกมไม่ได้ ลองเปิดใน Chrome หรือ Safari แบบปกติ</div>'}${saleTag()}${btn(`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'authForm(0);say("เข้าสู่ระบบก่อน แล้วกดปุ่มพรีเมี่ยมในหมู่บ้านนะ")','gold')}${btn('สมัครสมาชิก','authForm(1)','p')}${btn('เข้าสู่ระบบ','authForm(0)')}${btn('🏆 อันดับคะแนน','rank()','w')}${soundBtn()}${btn('สำหรับแอดมิน','adminForm()','w')}`)}
+function authForm(reg){show(`<div class="c"><h2>${reg?'สมัครสมาชิก':'เข้าสู่ระบบ'}</h2><input id="n" placeholder="ชื่อในเกม" maxlength="16"><input id="pw" type="password" placeholder="รหัสผ่าน (สมัครใหม่ 6-12 ตัว)" maxlength="12">${reg?`<select id="g" aria-label="ชั้น">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===6?'selected':''}>ชั้น ป.${i}</option>`).join('')}</select><select id="rm" aria-label="ห้อง">${ROOMS.map(r=>`<option>${r}</option>`).join('')}</select>`:''}<div id="msg" class="msg"></div>${btn(reg?'สมัครเลย':'เข้าเกม',`auth(${reg})`,'p')}${reg?'':btn('🆘 โดนแฮ็ก! แจ้งแอดมิน','hacked()','d')}${btn('กลับ','home()','w')}</div>`)}
+function auth(reg){
+  load();const n=$('#n').value.trim(),p=$('#pw').value,has=Object.hasOwn(db.users,n);
+  if(reg){
+    if(!n||n==='__proto__')return say('ใส่ชื่อในเกมก่อนนะ');
+    if(n.toUpperCase()===ADMIN.name)return say('ชื่อนี้มีคนใช้แล้ว');
+    if(has)return say('ชื่อนี้มีคนใช้แล้ว');
+    if($('#g').value!=='6')return say('เกมนี้สำหรับพี่ ป.6 เท่านั้นนะ');
+    if(weak(p))return say(weak(p));
+    db.users[n]={room:$('#rm').value,name:n,pass:p,score:0,best:0,level:1,stars:0,hearts:5,stage:0,done:0};save();
+  }else{const err=has?login(n,p):'ชื่อหรือรหัสผิด';if(err)return say(err)}
+  me=n;db.last=n;save();menu();
+}
+const STAGES=['🧪 ห้องแล็บน้ำยา','🏪 ร้านค้าลับ','👻 ห้องสมุดผี','🌀 ประตูมิติ','🗺️ แผนที่สมบัติ','🐲 บอสใหญ่'];
+const PF={e:['🙂','😎','🤓','🥷','🧙','🦸','🐱','🐶','🦊','🐼','🐸','🦄','🐲','👻','🤖','👑','👦','👧'],
+banner:['var(--card)','linear-gradient(120deg,#ff9a9e,#fecf6a)','linear-gradient(120deg,#56ccf2,#2f6bff)','linear-gradient(120deg,#7ee8a2,#1fa35b)','linear-gradient(120deg,#c471f5,#fa71cd)','linear-gradient(120deg,#141e50,#7c5cff)','linear-gradient(120deg,#fff0a8,#d9a829)','linear-gradient(120deg,#0b0b0b 45%,#d9a829)','linear-gradient(90deg,#f55,#fb3,#fe5,#4c8,#48f,#a5f)'],
+frame:['4px solid var(--ink)','5px solid #ffc400','5px dashed #f0475b','6px double #7c5cff','5px dotted #22b96b','6px ridge #56ccf2'],
+color:['var(--ink)','#e8344b','#2f7bff','#159a55','#9b4dff','#e07000','#e0399a']};
+const pf=u=>Object.assign({e:0,banner:0,frame:0,color:0,ev:-1,sk:''},u.pf);
+const isP=u=>u.prem>Date.now(),saleOn=()=>db.sale>Date.now();
+const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤']};
+const END=Date.parse('2027-01-05T00:00:00+07:00'),live=()=>Date.now()<END;
+const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['🎈','วันเด็ก','6px dashed #2f9bff','#ffcf33'],['🎆','ปีใหม่','6px ridge #ffc400','#c471f5']];
+function gacha(note=''){
+  if(!live())return menu();
+  const u=U(),own=u.ev||[];
+  show(hud()+`<div class="c"><h2>🎁 ตู้สุ่มเทศกาล</h2><p>หมดเขต 4 ม.ค. 2027 (เหลือ ${Math.ceil((END-Date.now())/864e5)} วัน)<br>ออกแบบละเท่าๆ กัน · ได้ซ้ำคืน 4 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','roll()','p')}</div><div class="c">${EVT.map((e,i)=>own.includes(i)?btn(`${e[0]} ${e[1]} ${pf(u).ev===i?'✅ ใส่อยู่':'· กดเพื่อใส่'}`,`wear(${i})`,'w'):`<p>🔒 ${e[0]} ${e[1]}</p>`).join('')}</div>${btn('กลับเมนู','menu()','w')}`);
+}
+function roll(){
+  if(!live())return menu();
+  const u=U();
+  if(!isAd(u)){if((u.coins||0)<10)return gacha('เหรียญไม่พอ ไปตอบคำถามเก็บเหรียญก่อนนะ');u.coins-=10}
+  const i=Math.random()*3|0,dup=(u.ev||[]).includes(i);
+  if(dup){if(!isAd(u))u.coins+=4}else u.ev=[...(u.ev||[]),i];
+  save();beep(true);party();gacha(`ได้กรอบ ${EVT[i][0]} ${EVT[i][1]}${dup?' (ซ้ำ)':' ใหม่!'}`);
+}
+function wear(i){const u=U();u.pf=pf(u);u.pf.ev=i;save();gacha()}
+const avatar=u=>{const p=pf(u),ev=live()&&(u.ev||[]).includes(p.ev)?EVT[p.ev]:null,k=FR[p.sk]&&(u.fr||[]).includes(p.sk)?FR[p.sk]:null;
+  const [icon,bd,glow]=ev?[ev[0],ev[2],ev[3]]:k?[k[3],'6px '+(k[1]?'ridge ':'solid ')+k[2],k[1]?(k[1]===3?'#ffc400':k[2]):'']:isP(u)?['','6px ridge #ffc400','#ffc400']:['',PF.frame[p.frame],''];
+  return `<span style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
+const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${esc(u.name)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
+const hud=()=>{const u=U();return profile(u,`เลเวล ${lv(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
+function editProfile(){
+  const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
+  const y=scrollY;
+  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+btn('เสร็จแล้ว','menu()','p'));
+  return y;
+}
+function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
+const POS=[[23,100,'#d6293e'],[77,100,'#22a060'],[18,225,'#7c5cff'],[82,225,'#2f7bff'],[23,365,'#e07000'],[77,365,'#c02b4b']];
+const nav=()=>`<nav class="nav">${[['🏠','บ้าน','menu()'],['🎮','เล่น','start()'],['🏆','อันดับ','rank()'],['🎁','สุ่ม','box()'],['⭐','โปรไฟล์','editProfile()']].filter(x=>x).map(x=>`<button onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}</nav>`;
+function menu(){
+  const u=U();if(u.ban&&u.ban.why.startsWith('ค้างค่า')){delete u.ban;delete u.block}if(u.locked){home();return show(`<div class="big">🔒</div><h2>บัญชีนี้ถูกล็อกชั่วคราว รอแอดมินปลดล็อก</h2>${btn('กลับหน้าแรก','home()','w')}`)}if(banned(u))return banScreen();if(!ROOMS.includes(u.room))return pickRoom();if(!u.read&&!isAd(u))return rules();if(u.hearts<=0)return over();if(me!==ADMIN.name)db.last=me;quest('login');mailbox(U());save();setTimeout(popNews,300);
+  const xp=u.xp??u.best;
+  show(`<div class="top"><span>⭐ Lv. ${lv(u)}</span><progress max="100" value="${lv(u)===100?100:xp%100}"></progress><span>🪙 ${coin(u)}</span><button aria-label="ประกาศ" onclick="bell()" style="width:auto;min-height:44px;margin:0;padding:2px 8px;white-space:nowrap">🔔${unread(u)?`<b style="background:var(--r);color:#fff;border-radius:12px;padding:0 6px;margin-left:2px">${unread(u)}</b>`:''}</button></div>
+  <div class="map">${[['🌲',4,60],['🌴',88,55],['🌲',90,290],['⛄',4,285],['🏮',36,150],['🏮',60,150],['🌲',46,385]].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
+  <button style="left:50%;top:205px;--k:#24305e" onclick="go(U().stage)"><b style="font-size:76px">🏫</b><small>เกมปัจฉิม ป.6</small></button>
+  ${STAGES.map((n,i)=>{const [e,...t]=n.split(' ');return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}px;--k:${POS[i][2]}" onclick="go(${i})"><b>${e}</b><small>${i<u.stage?'✅ ':i>u.stage?'🔒 ':'🔴 '}${t.join(' ')}</small></button>`}).join('')}
+  <div id="hero">${PF.e[pf(u).e]}<small>${esc(u.name)}</small></div></div>
+  <div id="msg" class="msg">แตะอาคารที่มี 🔴 เพื่อเริ่มด่าน · ${'❤️'.repeat(u.hearts)}</div>
+  ${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
+  ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (พรุ่งนี้มาใหม่)':'🚪 ห้องบอสลับ','secret()','p'):''}
+  <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
+  ${me===ADMIN.name?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+}
+let walking=false;
+function go(i){
+  const u=U(),h=$('#hero');
+  if(i!==u.stage)return say(i<u.stage?'ด่านนี้ผ่านแล้ว ✅':'ยังล็อกอยู่ ผ่านด่านก่อนหน้าก่อนนะ 🔒');
+  if(walking)return;walking=true;
+  h.style.left=POS[i][0]+'%';h.style.top=POS[i][1]+30+'px';
+  setTimeout(()=>{walking=false;if(h.isConnected)start()},650);
+}
+function restart(){Object.assign(U(),{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();menu()}
+function start(){const b=U().boss;if(U().stage===5)boss=b&&b.n<10?b:{n:0,ok:0};next();checkBoss()}
+
+const bank=t=>t.trim().split('\n').map(l=>l.split('|'));
+const SCI=bank(`
+แยกทรายออกจากน้ำควรใช้วิธีใด?|การกรอง|การร่อน|ใช้แม่เหล็ก|หยิบออก
+แยกผงเหล็กออกจากทรายควรใช้วิธีใด?|ใช้แม่เหล็ก|การกรอง|ตกตะกอน|การรินออก
+อวัยวะใดดูดซึมสารอาหารมากที่สุด?|ลำไส้เล็ก|กระเพาะอาหาร|ลำไส้ใหญ่|หลอดอาหาร
+สารอาหารใดไม่ให้พลังงาน?|วิตามิน|โปรตีน|ไขมัน|คาร์โบไฮเดรต
+ตอนเกิดสุริยุปราคา อะไรอยู่ตรงกลาง?|ดวงจันทร์|โลก|ดวงอาทิตย์|ดาวศุกร์
+ตอนเกิดจันทรุปราคา อะไรอยู่ตรงกลาง?|โลก|ดวงจันทร์|ดวงอาทิตย์|ดาวอังคาร
+วงจรอนุกรม ถ้าหลอดไฟขาด 1 ดวง หลอดอื่นจะ?|ดับ|สว่างเท่าเดิม|สว่างขึ้น|กะพริบ
+หินที่เกิดจากหินหนืดเย็นตัวคือ?|หินอัคนี|หินตะกอน|หินแปร|หินปูน`);
+const TH=bank(`
+ราชาศัพท์ของ "กิน" สำหรับพระมหากษัตริย์คือ?|เสวย|ฉัน|รับประทาน|บรรทม
+ราชาศัพท์ของ "นอน" คือ?|บรรทม|เสวย|ประทับ|สรง
+"น้ำขึ้นให้รีบตัก" หมายถึง?|มีโอกาสให้รีบทำ|รีบเก็บน้ำไว้|ขยันตักน้ำ|ระวังน้ำท่วม
+คำใดเขียนถูกต้อง?|อนุญาต|อนุญาติ|อนุยาต|อนุญาด
+คำใดเขียนถูกต้อง?|สังเกต|สังเกตุ|สังเกด|สังเกตร
+คำว่า "เดิน" เป็นคำชนิดใด?|คำกริยา|คำนาม|คำสรรพนาม|คำสันธาน
+คำว่า "แต่" ที่ใช้เชื่อมประโยคเป็นคำชนิดใด?|คำสันธาน|คำบุพบท|คำวิเศษณ์|คำอุทาน`);
+const EN=bank(`
+Yesterday I ___ to school.|went|go|goes|going
+She ___ breakfast every day.|eats|eat|eating|eaten
+There ___ three books on the table.|are|is|am|be
+Look! The boy ___ now.|is running|run|runs|ran
+The opposite of "expensive" is ___.|cheap|heavy|long|fast
+You can borrow books at a ___.|library|hospital|market|bank
+My test score is ___ than last time.|better|good|best|gooder`);
+const SO=bank(`
+พ่อขุนรามคำแหงมหาราชเป็นกษัตริย์อาณาจักรใด?|สุโขทัย|อยุธยา|ธนบุรี|ล้านนา
+กรุงรัตนโกสินทร์สถาปนาเมื่อ พ.ศ. ใด?|2325|2310|2475|2112
+ไทยเปลี่ยนแปลงการปกครองเมื่อ พ.ศ. ใด?|2475|2325|2500|2430
+ประเทศใดเป็นสมาชิกอาเซียนลำดับที่ 11?|ติมอร์-เลสเต|ปาปัวนิวกินี|บังกลาเทศ|จีน
+ทวีปที่ใหญ่ที่สุดในโลกคือ?|เอเชีย|แอฟริกา|ยุโรป|อเมริกาใต้
+ใครกอบกู้เอกราชหลังเสียกรุงศรีอยุธยาครั้งที่ 2?|สมเด็จพระเจ้าตากสินมหาราช|สมเด็จพระนเรศวร|รัชกาลที่ 1|พ่อขุนรามคำแหง
+วันวิสาขบูชาตรงกับเหตุการณ์ใด?|ประสูติ ตรัสรู้ ปรินิพพาน|แสดงปฐมเทศนา|จาตุรงคสันนิบาต|วันเข้าพรรษา`);
+const COL={แดง:'#f0475b',น้ำเงิน:'#2f6bff',เหลือง:'#ffd400',เขียว:'#22b96b'};
+function math(){
+  const near=a=>[a,...mix([...new Set([a+10,a-10,a+20,a*2,a+5])].filter(x=>x>0&&x!==a)).slice(0,3)].map(String);
+  return rand([
+    ()=>{const p=rand([200,400,600,800]),d=rand([10,20,25,50]);return[`เสื้อราคา ${p} บาท ลด ${d}% เหลือกี่บาท?`,...near(p-p*d/100)]},
+    ()=>{const b=rand([6,8,10,12,14]),h=rand([5,7,9,11]);return[`สามเหลี่ยมฐาน ${b} ซม. สูง ${h} ซม. มีพื้นที่กี่ ตร.ซม.?`,...near(b*h/2)]},
+    ()=>rand(bank(`1/2 + 1/4 เท่ากับเท่าใด?|3/4|2/6|1/6|2/4
+2/3 + 1/6 เท่ากับเท่าใด?|5/6|3/9|1/2|3/6
+ค.ร.น. ของ 4 และ 6 คือ?|12|24|2|10
+ห.ร.ม. ของ 18 และ 24 คือ?|6|3|12|72
+วงกลมรัศมี 7 ซม. เส้นรอบวงยาวกี่ ซม.? (ใช้ 22/7)|44|22|154|49
+อัตราส่วน 2:3 เท่ากับข้อใด?|8:12|4:9|6:8|3:2`))
+  ])();
+}
+function make(s){
+  const d=s===1?math():rand([SCI,null,TH,EN,SO][s]);
+  return{s,icon:['','🧑‍🍳','👻','🌀','🗺️'][s],t:d[0],a:d[1],o:mix(d.slice(1))};
+}
+function quiz(x){
+  const body=x.s===0?`<div class="grid">${x.o.map((o,i)=>`<button class="flask" style="--l:${Object.values(COL)[i]}" onclick="answer(q.o[${i}]===q.a)"><i></i><i></i><i></i><span>${o}</span></button>`).join('')}</div>`:x.o.map((o,i)=>btn(o,`answer(q.o[${i}]===q.a)`)).join('');
+  return `<div class="c" id="card">${x.icon?`<div class="big">${x.icon}</div>`:'<div class="smoke"><i></i><i></i><i></i>⚗️</div>'}<h2>${x.t}</h2>${body}<div id="msg" class="msg"></div></div>`;
+}
+function next(){
+  const u=U(),f=u.stage===5;picked=[];lock=false;t0=Date.now();
+  q=make(f?rand([0,1,2,3,4]):u.stage);
+  show(hud()+`<b>${STAGES[u.stage]} ${f?`ข้อ ${boss.n+1}/10 · ถูก ${boss.ok}`:`ถูกแล้ว ${u.done}/3`}</b>`+(f?`<div>🐲 พลังบอส</div><progress max="7" value="${Math.max(0,7-boss.ok)}"></progress>`:'')+(combo>1?`<div class="msg">🔥 คอมโบ x${combo}</div>`:'')+quiz(q)+btn('กลับเมนู','menu()','w'));document.body.classList.toggle('lab',q.s===0);
+}
+function potion(el,c){
+  if(lock||picked.includes(c))return;
+  picked.push(c);el.classList.add('on');sfx();
+  if(picked.length===2)answer(q.need.every(n=>picked.includes(n)));
+}
+const YES=['ทดลองสำเร็จ!','ร้านรุ่ง!','ผีหายไปแล้ว!','ประตูเปิด!','ได้ชิ้นส่วนแผนที่!'],NO=['น้ำยาระเบิด! 💥','ร้านเจ๊ง! 💸','ผีไล่แล้ว! 👻','ประตูปิด! 🚪','หลงทาง! 🧭'];
+const isAd=u=>u.name===ADMIN.name;
+const lv=u=>isAd(u)?100:Math.min(100,1+((u.xp??u.best)/100|0));
+const coin=u=>isAd(u)?'∞':u.coins||0;
+function addScore(n){const u=U();u.xp=(u.xp??u.best)+n;u.score+=n;u.best=Math.max(u.best,u.score)}
+function gift(){
+  load();const amt=Math.floor(+$('#amt').value),top=Object.values(db.users).filter(u=>!isAd(u)&&!u.cheat&&u.best>0).sort((a,b)=>b.best-a.best)[0];
+  if(!(amt>0&&amt<=1000000))return admin('ใส่จำนวนเหรียญ 1 ถึง 1,000,000');
+  if(!top)return admin('ยังไม่มีผู้เล่นติดอันดับ');
+  top.coins=(top.coins||0)+amt;db.gift={name:top.name,amt};save();admin(`แจก ${amt} เหรียญให้ ${esc(top.name)} แล้ว 🎁`);
+}
+function answer(ok){
+  if(lock)return;lock=true;
+  const u=U(),f=u.stage===5;!ok&&q.s===0?sfx(true):beep(ok);
+  let bonus='';
+  if(ok){
+    combo++;u.right=(u.right||0)+1;u.mc=Math.max(u.mc||0,combo);const fast=Date.now()-t0<5000?5:0,extra=Math.min(combo-1,4)*5;
+    const before=lv(u);addScore(20+fast+extra);f?boss.ok++:u.done++;party();
+    bonus=` +${20+fast+extra}${fast?' ⚡ไวมาก':''}${combo>1?' 🔥x'+combo:''}`;
+    quest('right');if(lv(u)>before)bonus+=' 🆙 เลเวลอัป!';
+    if(combo%5===0&&u.hearts<5){u.hearts++;bonus+=' +1 ❤️'}
+  }else{combo=0;u.hearts--;$('#card').classList.add('boom')}
+  if(f){boss.n++;u.boss=boss}
+  say((ok?YES:NO)[q.s]+(ok?bonus:' -1 ❤️'));save();
+  const who=me;
+  setTimeout(()=>{
+    if(me!==who||!$('#card'))return;
+    if(u.hearts<=0)return over();
+    if(f&&boss.n===10)return boss.ok>=7?win():over('ตอบถูกไม่ถึง 7 ข้อ');
+    if(!f&&u.done>=3){u.stage++;u.done=0;save();return menu()}
+    next();
+  },1100);
+}
+function over(why='หัวใจหมดแล้ว'){const s=U().score;Object.assign(U(),{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เริ่มเกมใหม่','menu()','p')}`)}
+function win(){quest('boss');const u=U(),st=u.hearts>=4?3:u.hearts>=2?2:1,s=u.score;u.stars+=st;Object.assign(u,{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">🎉</div><h1>YOU WIN!</h1><div class="c">คะแนนรวม ${s}<div class="big">${'⭐'.repeat(st)}</div></div>${btn('เล่นอีกรอบ','menu()','p')}${btn('🏆 ดูอันดับ','rank()')}`);party(50);beep(true)}
+const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+v],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['⛄ ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
+function rank(mine=true,c=0){load();const [title,val,fmt]=CATS[c],u=me&&!isAd(U())&&!U().cheat?U():null;mine=mine&&!!u;
+  const all=Object.values(db.users).filter(x=>x.name.trim().toUpperCase()!==ADMIN.name&&!x.cheat).sort((a,b)=>val(b)-val(a)||b.best-a.best),room=u?all.filter(x=>x.room===u.room):[],list=mine?room:all;
+  const tag=x=>`<b style="color:${PF.color[pf(x).color]}">${isP(x)?'👑 ':''}${esc(x.name)}</b>`;
+  const stand=k=>{const x=list[k];return `<div class="st">${x?`<div class="tag">${tag(x)}<br>${fmt(val(x))}</div>${avatar(x)}`:''}<div class="blk b${k}">${k+1}</div></div>`};
+  show(`${db.strip?'<div class="c">⚠️ อันดับ 1 คนเก่าโดนริบรางวัลเพราะแฮ็ก อันดับ 2 เลื่อนขึ้นมาแทน</div>':''}<h2>🏆 กระดานคนเก่ง ป.6</h2>
+  ${u?`<div class="grid">${btn('🏠 ห้องของฉัน',`rank(true,${c})`,mine?'':'w')}${btn('🏫 ป.6 ทั้งหมด',`rank(false,${c})`,mine?'w':'')}</div>`:''}
+  <div class="cats">${CATS.map((k,n)=>btn(k[0],`rank(${mine},${n})`,n===c?'':'w')).join('')}</div>
+  <div class="podium">${stand(1)}${stand(0)}${stand(2)}</div>
+  <div class="c"><b>🎓 ท็อป${title.slice(title.indexOf(' ')+1)}${mine?'ของห้อง':' ป.6'}</b>${Array.from({length:10},(_,k)=>{const x=list[k];return `<div class="row" style="opacity:${x?1:.5}"><span>${['🥇','🥈','🥉'][k]||k+1} ${x?PF.e[pf(x).e]+' '+tag(x):'ว่าง'}</span><b>${x?fmt(val(x)):'-'}</b></div>`}).join('')}</div>
+  ${u?`<div class="c">อันดับของเรา: ที่ ${room.findIndex(x=>x.name===me)+1} ใน ${u.room} · ที่ ${all.findIndex(x=>x.name===me)+1} ใน ป.6</div>`:''}${me?btn('🚨 รายงานผู้เล่น','report()','d'):''}${btn('กลับ',me?'menu()':'home()','w')}`)}
+const ROOMS=['ป.6/1','ป.6/2','ป.6/3'];
+function pickRoom(){show(`<h2>🏫 พี่อยู่ห้องไหน?</h2><p>เกมนี้สำหรับ ป.6 เท่านั้น</p>${ROOMS.map((r,i)=>btn(r,`setRoom(${i})`,'p')).join('')}${btn('ฉันไม่ได้อยู่ ป.6','home()','w')}`);$('.nav')&&$('.nav').remove()}
+function setRoom(i){U().room=ROOMS[i];save();menu()}
+function classList(){const all=names.map((n,i)=>[db.users[n],i]);
+  return `<div class="c"><b>ผู้เล่น ป.6 ทั้งหมด: ${all.length} คน</b>${ROOMS.map(r=>`<br>${r} = ${all.filter(x=>x[0].room===r).length} คน`).join('')}</div>${[...ROOMS,undefined].map(r=>{const l=all.filter(x=>x[0].room===r);return l.length?`<div class="c"><b>${r||'ยังไม่เลือกห้อง'}</b>${l.map(([u,i])=>`<p>${esc(u.name)} · ${isP(u)?'✅ พรีเมี่ยม':'⬜ สายฟรี'}</p>${isP(u)||u.req?'':btn('🎁 ให้พรีเมี่ยมฟรี',`give(${i})`,'gold')}`).join('')}</div>`:''}).join('')}`}
+function give(i){load();const u=db.users[names[i]];if(!u||isP(u))return admin();u.prem=Date.now()+30*864e5;if(u.req)u.coins=(u.coins||0)+(u.req.coins||0);delete u.req;save();admin(`ให้พรีเมี่ยมฟรี 30 วันกับ ${esc(u.name)} แล้ว 🎁`)}
+function adminForm(){show(`<div class="c"><h2>แอดมิน</h2><input id="e" type="email" placeholder="Email"><input id="n" placeholder="ชื่อแอดมิน"><input id="pw" type="password" placeholder="รหัสผ่าน"><div id="msg" class="msg"></div>${btn('👁️ ดูรหัสที่พิมพ์',"peek('w')",'w')}${btn('เข้าโหมดแอดมิน','adminIn()','p')}${btn('กลับ','home()','w')}</div>`)}
+async function adminIn(){
+  if(db.alock>Date.now())return say('ใส่ผิดหลายครั้ง รอ 10 นาทีนะ');
+  const t=[$('#e').value.trim().toLowerCase(),$('#n').value.trim().toUpperCase(),$('#pw').value.trim()].join('|');
+  if(!window.crypto||!crypto.subtle)return say('เปิดแบบนี้ตรวจรหัสไม่ได้ ลองเปิดลิงก์เกมใน Chrome หรือ Safari');
+  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+  load();
+  if([...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')!==ADMIN.hash){db.afail=(db.afail||0)+1;if(db.afail>=3){db.afail=0;db.alock=Date.now()+6e5}save();return say('ข้อมูลแอดมินไม่ถูกต้อง')}
+  db.afail=0;me=ADMIN.name;db.users[me]=Object.assign({name:me,score:0,best:0,level:1,stars:0,hearts:5,stage:0,done:0},db.users[me],{pass:null});save();menu();
+}
+let names=[],armed='';
+let adSide=0;
+function admin(note='',side=adSide){adSide=side;load();names=Object.keys(db.users).filter(n=>n!==ADMIN.name);show(`<h2 id="panel">🛠️ แผงควบคุม</h2><div class="grid side">${btn(`👥 ผู้เล่น${names.some(n=>db.users[n].req)||(db.hacks||[]).length?' 🔴':''}`,"admin('',0)",side?'w':'p')}${btn(`🎮 เกมและประกาศ${(db.calls||[]).length?' 🔴':''}`,"admin('',1)",side?'p':'w')}</div><div class="msg">${note}</div>${side?`${callBox()}${announceBox()}<div class="c"><b>🪙 เหรียญของแอดมิน: ∞</b><input id="amt" type="number" inputmode="numeric" min="1" value="100" aria-label="จำนวนเหรียญ">${btn('🎁 แจกเหรียญให้อันดับ 1','gift()','p')}</div>${btn(saleOn()?'⏹️ ปิด SALE':'🔥 เปิด SALE 3 วัน','toggleSale()','gold')}${btn('👹 เสกบอส','summon()','d')}${btn('❤️ เพิ่มหัวใจให้ทุกคน','heal()','p')}${btn('♻️ รีเซ็ตคะแนนทั้งหมด',"sure(this,'all',resetAll)")}${tipBox()}`:`${requests()}${hackBox()}<div class="c"><b>🔨 แบนผู้เล่น</b><select id="who" style="width:100%;min-height:52px;font:inherit">${names.map((n,i)=>`<option value="${i}">${esc(n)}${banned(db.users[n])?' (โดนแบน)':''}</option>`).join('')}</select>${BAN.map((b,i)=>btn(`แบน ${b[0]} วัน${i===2?' + ลดเหรียญครึ่งนึง':''} - ${b[1]}`,`ban(${i})`,'d')).join('')}${btn('ปลดแบน','unban()','w')}</div><div class="c"><b>🚨 รายงานล่าสุด</b>${(db.reports||[]).slice(-10).reverse().map(r=>`<p>${esc(r.by)} แจ้ง <b>${esc(r.who)}</b>: ${r.why}</p>`).join('')||'<p>ยังไม่มีรายงาน</p>'}</div>${classList()}${btn('🔑 รหัสผ่านผู้เล่น','passwords()','w')}<div class="c"><b>ลบผู้เล่น</b>${names.map((n,i)=>btn('ลบ '+esc(n),`sure(this,'u${i}',()=>del(${i}))`,'w')).join('')||'<p>ยังไม่มีผู้เล่น</p>'}</div>`}${btn('กลับเมนูเกม','menu()','w')}`)}
+function sure(el,id,fn){if(armed===id){armed='';fn()}else{armed=id;el.textContent='กดอีกครั้งเพื่อยืนยัน'}}
+function heal(){load();Object.values(db.users).forEach(u=>u.hearts=Math.min(u.hearts+1,10));save();admin('เพิ่มคนละ 1 ดวงแล้ว')}
+function resetAll(){Object.values(db.users).forEach(u=>Object.assign(u,{score:0,best:0,level:1,stars:0,stage:0,done:0,hearts:5,boss:null}));save();admin('รีเซ็ตแล้ว')}
+function del(i){delete db.users[names[i]];save();admin('ลบแล้ว')}
+function summon(){db.boss=Date.now();Object.values(db.users).forEach(u=>u.seen=0);U().seen=db.boss;save();popBoss()}
+
+function checkBoss(){const u=U();if(u&&db.boss&&u.seen!==db.boss){u.seen=db.boss;save();popBoss()}}
+function popBoss(cb){
+  const x=make(rand([1,2,3,4])),who=me,el=$('#boss');let t=10,done=false;
+  clearInterval(bossTimer);el.style.display='grid';
+  el.innerHTML=`<div class="c"><div class="big">👹</div><h2>บอสจู่โจม! ตอบคำถามให้ถูกใน 10 วินาที ไม่งั้นเสียหัวใจ</h2><h1 id="t">10</h1><p>${x.icon} ${x.t}</p>${x.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div>`;
+  const end=ok=>{
+    if(done)return;done=true;clearInterval(bossTimer);beep(ok);
+    el.querySelector('#t').textContent=ok?'รอด! 🎉':'โดนบอสตี! 💥';
+    setTimeout(()=>{el.style.display='none';
+      if(!who||me!==who)return;
+      if(!ok){U().hearts--;save();if(U().hearts<=0)return over()}
+      if(ok){quest('boss');if(cb)return cb()}
+      if($('#card'))next();else if(!$('#panel'))menu();
+    },1200);
+  };
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>end(x.o[b.dataset.i]===x.a));
+  bossTimer=setInterval(()=>{el.querySelector('#t').textContent=--t;if(t<=0)end(false)},1000);
+}
+addEventListener('storage',()=>{load();if(me&&!U())home();else if(me&&banned(U()))banScreen();else if(me===ADMIN.name&&$('#reqs'))admin();else if($('#chat'))chat();else checkBoss()});
+const price=()=>saleOn()?50:100;
+const left=()=>{const t=Math.max(0,db.sale-Date.now())/1000|0;return `${t/86400|0} วัน ${[t/3600%24,t/60%60,t%60].map(x=>String(x|0).padStart(2,'0')).join(':')}`};
+const saleTag=()=>saleOn()?`<div class="c lux">🔥 SALE เหลือเวลาอีก <b class="cd">${left()}</b></div>`:'';
+setInterval(()=>document.querySelectorAll('.cd').forEach(e=>e.textContent=left()),1000);
+function toggleSale(){load();db.sale=saleOn()?0:Date.now()+3*864e5;save();admin(saleOn()?'เปิด SALE แล้ว 🔥':'ปิด SALE แล้ว')}
+function qd(u){const d=new Date().toDateString();if(!u.qd||u.qd.d!==d)u.qd={d,right:0,got:{},secret:0};return u.qd}
+function quest(k){const u=U();if(!u)return;const x=qd(u);if(k==='right'&&++x.right<10)return save();if(!x.got[k]){x.got[k]=1;u.coins=(u.coins||0)+{login:2,right:3,boss:5}[k]}save()}
+function shop(note=''){
+  const u=U(),sale=saleOn();
+  show(`${saleTag()}<div class="c lux"><h2>👑 PREMIUM</h2><p>${sale?'<s>100</s> ':''}<b>${price()} เหรียญ</b> / 30 วัน</p><p>กรอบทอง · มงกุฎ 👑<br>แบนเนอร์พรีเมี่ยม 3 แบบ · ห้องบอสลับ</p>${isP(u)?`<p>พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน</p>`:''}<div class="msg">${note}</div>${U().req?'<p>⏳ ส่งคำขอแล้ว รอแอดมินอนุมัติ</p>':btn(`สมัครพรีเมี่ยม ${price()} เหรียญ`,'confirmPrem()','gold')}</div>${sale?'<p>ซื้อช่วง SALE ได้กรอบ BLACK 🖤</p>':''}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function secret(){const u=U(),x=qd(u);if(!isP(u)||x.secret)return;x.secret=1;save();let n=0;const go=()=>{if(++n>3){u.coins=(u.coins||0)+10;save();party(30);return menu()}popBoss(go)};go()}
+let rolling=false;
+function box(note=''){
+  const u=U();
+  show(hud()+`<div class="c lux"><h2>🎰 ตู้สุ่มกรอบ</h2><div id="reel" style="font-size:80px">🎁</div><p>ธรรมดา 70% · หายาก 25% · ตำนาน 5%<br>ครั้งที่ 10 การันตีหายากขึ้นไป (อีก ${10-(u.pity||0)} ครั้ง)<br>ได้ซ้ำคืน 3 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','draw()','gold')}</div>${live()?btn('🎄 ตู้เทศกาล','gacha()','d'):''}<div class="c">${(u.fr||[]).map(k=>btn(`${FR[k][3]} ${FR[k][0]}${pf(u).sk===k&&pf(u).ev<0?' ✅':''}`,`useFr('${k}')`,'w')).join('')||'ยังไม่มีกรอบ ลองสุ่มดูสิ'}</div>`);
+}
+function useFr(k){const u=U();u.pf=pf(u);u.pf.sk=k;u.pf.ev=-1;save();box()}
+function draw(){
+  const u=U();if(rolling)return;
+  if(!isAd(u)){if((u.coins||0)<10)return say('เหรียญไม่พอ ทำเควสก่อนนะ');u.coins-=10}
+  u.pity=(u.pity||0)+1;const r=Math.random()*100;let t=r<5?2:r<30?1:0;
+  if(u.pity>=10){t=t||1;u.pity=0}
+  const k=rand(Object.keys(FR).filter(k=>FR[k][1]===t)),dup=(u.fr||[]).includes(k);
+  if(dup){if(!isAd(u))u.coins+=3}else u.fr=[...(u.fr||[]),k];
+  save();rolling=true;const reel=$('#reel');reel.className='spin';reel.textContent='🎰';sfx();
+  setTimeout(()=>{rolling=false;if(!reel.isConnected)return;box(`ได้ ${FR[k][3]} ${FR[k][0]}${dup?' (ซ้ำ)':' ใหม่!'}`);
+    if(t===2){const e=document.createElement('div');e.className='ray';document.body.append(e);setTimeout(()=>e.remove(),2300);party(40);beep(true);setTimeout(()=>beep(true),350)}else beep(true)},1200);
+}
+function mini(note=''){show(`${hud()}<h2>🎯 มินิเกม</h2><div class="msg">${note}</div>${btn('⚽ ยิงจุดโทษ','kick()','p')}${btn('🧁 ร้านคัพเค้ก','cake()')}<p>ชนะครั้งแรกของวัน ได้เกมละ 3 🪙</p>`)}
+function reward(k){const u=U(),x=qd(u);party();beep(true);if(x[k])return mini('ชนะแล้ว! 🎉 (วันนี้รับเหรียญเกมนี้แล้ว)');x[k]=1;u.coins=(u.coins||0)+3;save();mini('ชนะแล้ว! +3 🪙')}
+function kick(n=0,g=0,t='เลือกมุมยิง'){
+  if(n===5)return g>=3?reward('kick'):mini(`ได้ ${g}/5 ต้อง 3 ลูกขึ้นไป`);
+  show(`<div class="c"><h2>⚽ ลูกที่ ${n+1}/5 · เข้า ${g}</h2><div class="big">🥅🧤</div><div class="msg">${t}</div>${['⬅️ ซ้าย','⬆️ กลาง','➡️ ขวา'].map((d,i)=>btn(d,`shoot(${n},${g},${i})`)).join('')}</div>`);
+}
+function shoot(n,g,i){const ok=Math.random()*3<2;beep(ok);kick(n+1,g+ok,ok?'เข้าประตู! 🎉':'โดนเซฟ! 🧤')}
+const TOP=['🍓','🍫','🍬','🍒'];let order=[],step=0;
+function cake(r=1){
+  order=Array.from({length:r+2},()=>rand(TOP));step=0;
+  show(`<div class="c"><h2>🧁 ออเดอร์ที่ ${r}/4</h2><p>จำลำดับท็อปปิ้งไว้</p><div id="ord" style="font-size:40px">${order.join('')}</div><div class="grid" id="tops" hidden>${TOP.map((t,i)=>btn(t,`add(${i},${r})`,'w')).join('')}</div></div>${btn('กลับ','mini()','w')}`);
+  const o=$('#ord');setTimeout(()=>{if(o.isConnected){o.textContent='🧁';$('#tops').hidden=false}},1000+order.length*500);
+}
+function add(i,r){if(TOP[i]!==order[step]){beep(false);return mini('ใส่ผิดลำดับ ลองใหม่นะ')}sfx();$('#ord').textContent+=TOP[i];if(++step===order.length)r===4?reward('cake'):cake(r+1)}
+const BAN=[[3,'ทำบัค'],[5,'แกล้งคนอื่น']];
+const banned=u=>!!u&&u.ban&&u.ban.until>Date.now();
+const banLeft=t=>{const s=Math.max(0,t-Date.now())/1000|0;return `${s/86400|0} วัน ${[s/3600%24,s/60%60,s%60].map(x=>String(x|0).padStart(2,'0')).join(':')}`};
+function banScreen(){const b=U().ban;db.last=me;save();me=null;$('#boss').style.display='none';clearInterval(bossTimer);
+  show(`<div class="big">⛔</div><h1>คุณโดนแบน ${b.days} วัน</h1><div class="c">เหตุผล: ${b.why}<br>เหลืออีก <b class="bt" data-t="${b.until}">${banLeft(b.until)}</b></div>${btn('กลับหน้าแรก','home()','w')}`)}
+setInterval(()=>document.querySelectorAll('.bt').forEach(e=>e.textContent=banLeft(+e.dataset.t)),1000);
+function ban(i){load();const u=db.users[names[$('#who').value]];if(!u)return admin('ยังไม่มีผู้เล่นให้แบน');if((db.hacks||[]).includes(u.name))return admin('คนนี้แจ้งว่าโดนแฮ็ก (เหยื่อ) แบนไม่ได้');if(banned(u))return admin('คนนี้โดนแบนอยู่แล้ว ปลดก่อนถ้าจะเปลี่ยน');
+  const [days,why]=BAN[i];u.ban={days,why,until:Date.now()+days*864e5};if(i===2)u.coins=Math.floor((u.coins||0)/2);save();admin(`แบน ${esc(u.name)} ${days} วันแล้ว`)}
+function unban(){load();const u=db.users[names[$('#who').value]];if(!u)return;delete u.ban;delete u.cheat;save();admin(`ปลดแบน ${esc(u.name)} แล้ว`)}
+function rules(){const need=me&&!U().read&&!isAd(U());
+  show(`<h2>📜 กฎเซิร์ฟเวอร์</h2><div class="c"><p>1. ห้ามทำบัค เจอแบน 3 วัน</p><p>2. ห้ามแกล้งคนอื่น เจอแบน 5 วัน</p></div>${need?btn('อ่านแล้ว ยอมรับกฎ','U().read=1;save();menu()','p'):btn('กลับ',me?'menu()':'home()','w')}`);if(need)$('.nav')&&$('.nav').remove()}
+const WHY=['ทำบัค / โกง','แกล้งในเกม','พูดจาไม่ดี / ล้อเลียน','แกล้งในชีวิตจริง'];
+function report(){show(`<div class="c"><h2>🚨 รายงานผู้เล่น</h2><select id="why" style="width:100%;min-height:52px;font:inherit">${WHY.map((w,i)=>`<option value="${i}">${w}</option>`).join('')}</select><input id="bad" placeholder="ชื่อในเกมของคนทำผิด" maxlength="16"><div id="msg" class="msg"></div>${btn('ส่งรายงาน','sendReport()','d')}<p>ถ้าโดนแกล้งในชีวิตจริง บอกครูหรือผู้ปกครองด้วยนะ</p></div>${btn('กลับ','rank()','w')}`)}
+function sendReport(){load();const n=$('#bad').value.trim();if(!Object.hasOwn(db.users,n)||n===me||n===ADMIN.name)return say('ไม่พบชื่อผู้เล่นนี้');db.reports=[...(db.reports||[]),{by:me,who:n,why:WHY[$('#why').value]}].slice(-50);save();$('#bad').value='';say('ส่งแล้ว รอแอดมินตรวจสอบนะ')}
+function passwords(note=''){
+  if(me!==ADMIN.name)return;load();names=Object.keys(db.users).filter(n=>n!==ADMIN.name);
+  show(`<h2 id="panel">🔑 รหัสผ่านผู้เล่น</h2><div class="msg">${note}</div>${names.map((n,i)=>`<div class="c"><b>${esc(n)}</b><input id="p${i}" type="password" maxlength="12" value="${esc(db.users[n].pass)}" aria-label="รหัสผ่าน"><div class="grid">${btn('👁️ ดู / ซ่อน',`peek(${i})`,'w')}${btn('💾 บันทึก',`setPass(${i})`,'p')}</div></div>`).join('')||'<p>ยังไม่มีผู้เล่น</p>'}${btn('กลับแผงควบคุม','admin()','w')}`);
+}
+function peek(i){const e=$('#p'+i);e.type=e.type==='password'?'text':'password'}
+function setPass(i){const p=$('#p'+i).value;load();const u=db.users[names[i]];if(!u)return passwords();if(weak(p))return passwords(weak(p));u.pass=p;save();passwords(`เปลี่ยนรหัสของ ${esc(u.name)} แล้ว ✅`)}
+const uid=u=>u.id||(u.id='P6-'+Math.random().toString(36).slice(2,7).toUpperCase());
+function confirmPrem(){if(U().req)return shop();show(`<div class="c lux" role="dialog"><h2>ต้องการสมัครพรีเมี่ยม ${price()} เหรียญ / 30 วัน ใช่ไหม?</h2><p>จะได้: 👑 มงกุฎ + กรอบทอง + แบนเนอร์ 3 แบบ</p><p>พรีเมี่ยมเป็นแค่ของสวยงาม ไม่ทำให้เก่งขึ้นนะ</p><p>🪙 เหรียญของคุณ: ${coin(U())}</p>${btn('ยืนยันสมัคร','sendReq()','gold')}${btn('ยกเลิก','shop()','w')}</div>`)}
+function sendReq(){load();const u=U();if(!u.req){const c=price();if(!isAd(u)){if((u.coins||0)<c)return shop(`เหรียญไม่พอ ต้องมี ${c} เหรียญ`);u.coins-=c}uid(u);u.req={at:Date.now(),coins:isAd(u)?0:c,sale:saleOn()};save()}shop('ส่งคำขอสมัครพรีเมี่ยมไปให้แอดมินแล้ว รอแอดมินอนุมัติ')}
+function requests(){const l=names.map((n,i)=>[db.users[n],i]).filter(x=>x[0].req);return `<div class="c" id="reqs"><b>📩 คำขอพรีเมี่ยม (${l.length})</b>${l.map(([u,i])=>`<p><b>${esc(u.name)}</b><br>User ID: ${uid(u)} · ${u.room||'ยังไม่เลือกห้อง'}<br>ขอเมื่อ ${new Date(u.req.at).toLocaleString('th-TH')} · ${u.req.coins||0} เหรียญ</p><div class="grid">${btn('✅ อนุมัติ',`decide(${i},true)`,'p')}${btn('❌ ปฏิเสธ',`decide(${i},false)`,'d')}</div>`).join('')||'<p>ยังไม่มีคำขอ</p>'}</div>`}
+function decide(i,ok){load();const u=db.users[names[i]];if(!u||!u.req)return admin();
+  if(ok){u.prem=Math.max(Date.now(),u.prem||0)+30*864e5;if(u.req.sale&&!(u.fr||[]).includes('black'))u.fr=[...(u.fr||[]),'black']}
+  if(!ok)u.coins=(u.coins||0)+(u.req.coins||0);delete u.req;save();admin(`${ok?'อนุมัติ':'ปฏิเสธ (คืนเหรียญแล้ว)'}คำขอของ ${esc(u.name)} แล้ว`)}
+const today=t=>new Date(t).toDateString()===new Date().toDateString(),pops=()=>(db.news||[]).filter(n=>n.pop&&today(n.at)).length;
+function news(u){
+  const l=[...(db.news||[])].reverse();
+  if(live())l.push({id:'xmas',text:'🎄 อีเว้นท์คริสต์มาส: ตู้สุ่มกรอบเทศกาลเปิดถึง 4 ม.ค.'});
+  const r=Object.values(db.users).filter(x=>!isAd(x)&&!x.cheat&&x.room===u.room).sort((a,b)=>b.best-a.best).findIndex(x=>x.name===u.name)+1;
+  if(u.best>0&&r>0&&r<=3)l.push({id:'rank'+r,text:`🏆 คุณได้อันดับ ${r} ในห้อง!`});
+  return l;
+}
+const unread=u=>news(u).filter(n=>!(u.seenNews||[]).includes(n.id)).length;
+function bell(){load();const u=U(),seen=u.seenNews||[],l=news(u);
+  show(`<h2>🔔 ประกาศ</h2>${l.map(n=>`<div class="c">${seen.includes(n.id)?'':'🔴 '}${esc(n.text)}</div>`).join('')||'<p>ยังไม่มีประกาศ</p>'}${btn('กลับหมู่บ้าน','menu()','p')}`);
+  u.seenNews=l.map(n=>n.id);save()}
+function popNews(){
+  if(!me||!$('.map'))return;const u=U(),n=[...(db.news||[])].reverse().find(n=>n.pop&&!(u.seenNews||[]).includes(n.id)&&u.popped!==n.id);if(!n)return;
+  u.popped=n.id;save();beep(true);const el=$('#boss');el.style.display='grid';
+  el.innerHTML=`<div class="c"><div class="big">📣</div><h2>${esc(n.text)}</h2>${btn('รับทราบ','$(\'#boss\').style.display=\'none\'','p')}</div>`}
+function announceBox(){return `<div class="c"><b>📢 ส่งประกาศ</b><input id="news" maxlength="100" placeholder="เช่น อีเว้นท์แจกเหรียญ x2 เริ่มแล้ว!"><p>แบบเด้งใช้กับอีเว้นท์ใหญ่หรือแจกของใหญ่เท่านั้น · วันนี้ใช้แล้ว ${pops()}/2</p>${btn('📣 ส่งแบบเด้งในเกม','announce(true)','d')}${btn('🔔 ขึ้นแค่กระดิ่ง','announce(false)','w')}</div>`}
+function announce(pop){const text=$('#news').value.trim();load();if(!text)return admin('พิมพ์ประกาศก่อนนะ');if(pop&&pops()>=2)return admin('วันนี้ส่งแบบเด้งครบ 2 ครั้งแล้ว');db.news=[...(db.news||[]),{id:'n'+Date.now(),text,pop,at:Date.now()}].slice(-20);save();admin('ส่งประกาศแล้ว ✅')}
+function tipScreen(note=''){show(`${hud()}<div class="c"><h2>💸 โอนเหรียญให้แอดมิน</h2><p>เหรียญในเกมเท่านั้น ไม่ได้ของอะไรตอบแทน และขอคืนไม่ได้<br>ไม่มีใครบังคับให้โอนได้นะ</p><input id="tip" type="number" inputmode="numeric" min="1" placeholder="จำนวนเหรียญ"><div class="msg">${note}</div>${btn('โอน',"sure(this,'tip',sendTip)",'p')}${btn('กลับ','menu()','w')}</div>`)}
+function sendTip(){const u=U(),a=+$('#tip').value;if(!Number.isInteger(a)||a<1||a>(u.coins||0))return tipScreen('ใส่จำนวนให้ถูก และไม่เกินเหรียญที่มี');u.coins-=a;db.tips=[...(db.tips||[]),{by:me,a,at:Date.now()}].slice(-20);save();tipScreen(`โอน ${a} เหรียญแล้ว ✅`)}
+function tipBox(){return `<div class="c"><b>💸 เหรียญที่มีคนโอนมา</b>${(db.tips||[]).slice().reverse().map(t=>`<br>${esc(t.by)} · ${t.a} 🪙 · ${when(t.at)}`).join('')||'<br>ยังไม่มี'}</div>`}
+const canSave=()=>{try{localStorage.setItem('t','1');localStorage.removeItem('t');return true}catch(e){return false}};
+const snowOn=()=>Date.now()<Date.parse('2027-01-31T12:00:00+07:00');
+const SNOW=30000;let lives=5,snowAt=0,snowBusy=false;
+function snowState(){const d=new Date().toDateString();if(!db.snow||(db.snow.hp<=0&&db.snow.day!==d))db.snow={hp:SNOW,day:d,dmg:{}};return db.snow}
+function snowStart(){if(!snowOn())return menu();load();lives=5;snowNext()}
+function snowNext(msg=''){
+  if(!snowOn())return menu();
+  const b=snowState();save();q=make(rand([0,1,2,3,4]));snowAt=Date.now();snowBusy=false;
+  const top=Object.entries(b.dmg).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n,d],i)=>`${i+1}. ${esc(n)} ${d.toLocaleString()}`).join('<br>');
+  show(`<div class="c" id="card" data-snow><div class="big">⛄</div><h2>บอสสโนว์</h2><progress max="${SNOW}" value="${b.hp}"></progress><b>❤️ บอส ${b.hp.toLocaleString()} / 30,000</b><div class="msg">${msg}</div>${b.hp>0?`<p>โอกาสของเรา ${'💙'.repeat(lives)}</p><h2>${q.t}</h2>${q.o.map((o,i)=>btn(o,`snowHit(${i})`)).join('')}`:'<p>🎉 บอสละลายแล้ว! พรุ่งนี้เกิดใหม่</p>'}</div>${top?`<div class="c">🏅 ตีแรงสุด<br>${top}</div>`:''}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function snowHit(i){
+  if(snowBusy)return;if(!snowOn())return menu();snowBusy=true;load();const b=snowState(),ok=q.o[i]===q.a,card=$('[data-snow]');let m;
+  if(b.hp<=0)return snowNext();
+  if(ok){const hit=Math.min(b.hp,Date.now()-snowAt<5000?1500:1000);b.hp-=hit;b.dmg[me]=(b.dmg[me]||0)+hit;m=`💥 -${hit.toLocaleString()}`;beep(true);party(8)}
+  else{lives--;m=`🥶 ผิด! คำตอบคือ ${q.a}`;beep(false)}
+  if(ok&&b.hp<=0){for(const n in b.dmg){const u=db.users[n];if(u)u.coins=(u.coins||0)+20}quest('boss');m+=' · ชนะ! ทุกคนที่ช่วยตีได้ 20 🪙';party(50)}
+  save();card.classList.add('boom');
+  setTimeout(()=>{if(!me||!card.isConnected)return;if(!lives&&b.hp>0){menu();return say('หมดโอกาสรอบนี้ ดาเมจยังอยู่ ลุยใหม่ได้')}snowNext(m)},ok?700:1800);
+}
+const lastDay=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()};
+const gift_of=day=>day===lastDay()?30:day%7===0?10:2;
+function mailbox(u){const d=new Date(),m=d.getFullYear()+'-'+d.getMonth(),day=d.getDate();if(!u.mail||u.mail.m!==m)u.mail={m,sent:[],got:[]};if(!u.mail.sent.includes(day))u.mail.sent.push(day);return u.mail}
+const waiting=u=>{const x=mailbox(u);return x.sent.length-x.got.length};
+function mailScreen(note=''){
+  const u=U(),x=mailbox(u);save();
+  const open=x.sent.filter(d=>!x.got.includes(d));
+  const cal=Array.from({length:lastDay()},(_,i)=>i+1).map(d=>`<div style="border:2px solid var(--ink);border-radius:8px;font-size:12px;background:${x.got.includes(d)?'#22b96b55':x.sent.includes(d)?'#ffcf3388':'transparent'}">${d}<br>${x.got.includes(d)?'✅':gift_of(d)+'🪙'}</div>`).join('');
+  show(`<h2>📬 กล่องจดหมาย</h2><div class="msg">${note}</div>${open.map(d=>`<div class="c">✉️ รางวัลล็อกอินวันที่ ${d}: ${gift_of(d)} 🪙${btn('รับของ',`claim(${d})`,'gold')}</div>`).join('')||'<p>วันนี้รับครบแล้ว พรุ่งนี้มาใหม่นะ</p>'}<div class="c"><b>ปฏิทินเดือนนี้</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${cal}</div></div>${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function claim(d){load();const u=U(),x=mailbox(u);if(!x.sent.includes(d)||x.got.includes(d))return mailScreen();x.got.push(d);u.coins=(u.coins||0)+gift_of(d);save();beep(true);party();mailScreen(`ได้รับ ${gift_of(d)} เหรียญ 🎉`)}
+const PRESET=['@admin','แก้บัคหน่อย','สวัสดีทุกคน 👋🏻','มาเล่นด้วยกัน 🎮','เก่งมาก 👏','บ๊ายบาย 🌙'];let chatAt=0;
+function chat(note=''){load();const admin_=me===ADMIN.name;
+  show(`<h2 id="chat">💬 แชท ป.6</h2><div class="c" style="text-align:left">${(db.chat||[]).slice(-20).map(c=>`<p style="margin:4px 0"><b>${c.by===ADMIN.name?'🛠️ ':''}${esc(c.by)}</b>${c.room?` <small>${c.room}</small>`:''}: ${PRESET[c.i]}</p>`).join('')||'ยังไม่มีข้อความ ทักเพื่อนก่อนเลย'}</div><div class="msg">${note}</div><div class="grid">${PRESET.map((t,i)=>btn(t,`send(${i})`,i?'w':'d')).join('')}</div>${admin_?btn('🧹 ล้างแชท','clearChat()','w'):''}${btn('กลับหมู่บ้าน','menu()','p')}`)}
+function send(i){if(Date.now()-chatAt<5000)return chat('รอ 5 วินาทีแล้วค่อยส่งใหม่นะ');chatAt=Date.now();load();db.chat=[...(db.chat||[]),{by:me,room:U().room,i,at:chatAt}].slice(-30);if(i===0&&me!==ADMIN.name)db.calls=[...new Set([...(db.calls||[]),me])];save();chat(i===0?'เรียกแอดมินแล้ว 📣':'')}
+function clearChat(){if(me!==ADMIN.name)return;load();db.chat=[];save();chat()}
+function callBox(){return (db.calls||[]).length?`<div class="c"><b>📣 มีคนเรียกแอดมิน:</b> ${db.calls.map(esc).join(', ')}${btn('ไปที่แชท','db.calls=[];save();chat()','p')}</div>`:''}
+const weak=p=>p.length<6||p.length>12?'รหัสผ่านต้องมี 6-12 ตัว':['123456','111111','000000','123123'].includes(p)?'รหัสนี้ง่ายไป ตั้งใหม่':'';
+const when=t=>new Date(t).toLocaleString('th-TH');
+function login(n,p){const u=db.users[n],now=Date.now(),log=m=>u.log=[...(u.log||[]),{t:now,m}].slice(-20);
+  if(n===ADMIN.name)return 'ชื่อหรือรหัสผิด';
+  if(u.locked)return 'บัญชีนี้ถูกแอดมินล็อกชั่วคราว';
+  if(u.lockUntil>now)return `ใส่ผิดหลายครั้ง ล็อกอีก ${Math.ceil((u.lockUntil-now)/6e4)} นาที`;
+  if(u.pass!==p){u.fail=(u.fail||0)+1;log('รหัสผิด');let m='ชื่อหรือรหัสผิด';if(u.fail>=3){u.fail=0;u.lockUntil=now+6e5;m='ผิด 3 ครั้ง ล็อกบัญชี 10 นาที'}save();return m}
+  u.fail=0;log('เข้าสำเร็จ');u.snaps=[...(u.snaps||[]),{t:now,coins:u.coins||0,fr:u.fr||[],ev:u.ev||[],prem:u.prem||0,stars:u.stars,xp:u.xp??u.best,best:u.best}].slice(-8);save();return ''}
+function hacked(){load();const n=$('#n').value.trim();if(!Object.hasOwn(db.users,n)||n===ADMIN.name)return say('พิมพ์ชื่อบัญชีที่โดนแฮ็กในช่องชื่อก่อนนะ');
+  db.hacks=[...new Set([...(db.hacks||[]),n])];db.users[n].log=[...(db.users[n].log||[]),{t:Date.now(),m:'แจ้งโดนแฮ็ก'}].slice(-20);save();say('แจ้งแอดมินแล้ว ✅')}
+const sel=(id,opts)=>`<select id="${id}">${opts}</select>`;
+function hackBox(){return `<div class="c"><b>🆘 แจ้งโดนแฮ็ก (${(db.hacks||[]).length})</b>${(db.hacks||[]).map((n,i)=>{const u=db.users[n];return u?`<p><b>${esc(n)}</b>${u.locked?' 🔒':''}</p>${btn(u.locked?'ปลดล็อก':'ล็อกบัญชีชั่วคราว',`lockAcc(${i})`,'w')}${btn('🔍 ตรวจประวัติ',`inspect(${i})`,'p')}`:''}).join('')||'<p>ยังไม่มี</p>'}</div>`}
+function lockAcc(i){load();const u=db.users[db.hacks[i]];if(!u)return admin();u.locked=!u.locked;save();admin(u.locked?'ล็อกบัญชีแล้ว':'ปลดล็อกแล้ว')}
+function inspect(i,note=''){if(me!==ADMIN.name)return;load();const n=db.hacks[i],u=db.users[n];if(!u)return admin();
+  const others=Object.keys(db.users).filter(x=>x!==n&&x!==ADMIN.name);
+  show(`<h2 id="panel">🔍 ${esc(n)}</h2><div class="c"><b>ประวัติการเข้าเล่น</b>${(u.log||[]).slice().reverse().map(l=>`<br>${when(l.t)} · ${l.m}`).join('')||'<br>ยังไม่มีประวัติ'}</div><div class="c"><div class="msg">${note}</div>คนแฮ็ก${sel('bad',others.map(x=>`<option>${esc(x)}</option>`).join(''))}คืนของเหยื่อเป็นแบบก่อนการเข้าครั้ง${sel('snap','<option value="">ไม่ต้องย้อน</option>'+(u.snaps||[]).map((x,k)=>`<option value="${k}">${when(x.t)} (🪙${x.coins})</option>`).join(''))}<input id="np" type="password" maxlength="12" placeholder="ให้เหยื่อพิมพ์รหัสใหม่"><label><input type="checkbox" id="ck" style="width:24px;min-height:24px;vertical-align:middle"> ตรวจประวัติแล้ว เป็นการแฮ็กจริง</label>${btn('⚖️ ยืนยันลงโทษ + คืนของ',`punish(${i})`,'d')}${btn('ไม่ใช่การแฮ็ก (ปิดเรื่อง)',`dismiss(${i})`,'w')}</div>${btn('กลับแผงควบคุม','admin()','w')}`)}
+function dismiss(i){load();const u=db.users[db.hacks[i]];if(u)u.locked=false;db.hacks.splice(i,1);save();admin('ปิดเรื่องแล้ว ไม่มีใครโดนลงโทษ')}
+function punish(i){const bad=$('#bad').value,k=$('#snap').value,p=$('#np').value,ck=$('#ck').checked;load();const v=db.users[db.hacks[i]],h=db.users[bad];
+  if(!ck)return inspect(i,'ต้องตรวจประวัติแล้วติ๊กยืนยันก่อน');
+  if(!v||!h||h===v||db.hacks.includes(bad))return inspect(i,'เลือกคนแฮ็กให้ถูก (เลือกเหยื่อไม่ได้)');
+  if(weak(p))return inspect(i,weak(p));
+  if(k!==''){const {t,...old}=v.snaps[k];Object.assign(v,old)}
+  Object.assign(v,{pass:p,locked:false,lockUntil:0,fail:0});delete v.ban;
+  const rankers=()=>Object.values(db.users).filter(x=>!isAd(x)&&!x.cheat&&x.best>0).sort((a,b)=>b.best-a.best),wasTop=rankers()[0]===h;
+  h.cheat=true;h.ban={days:15,why:'แฮ็กบัญชีคนอื่น',until:Date.now()+15*864e5};
+  if(db.gift&&db.gift.name===h.name){const a=db.gift.amt,nx=rankers()[0];h.coins=Math.max(0,(h.coins||0)-a);if(nx){nx.coins=(nx.coins||0)+a;db.gift={name:nx.name,amt:a}}else delete db.gift;db.strip=true}
+  if(wasTop)db.strip=true;
+  db.hacks.splice(i,1);save();admin(`แบน ${esc(bad)} 15 วัน และคืนของให้ ${esc(v.name)} แล้ว`)}
+
+</script>
+<script>
+const sb=supabase.createClient('https://ujqsvepczeowmydrravw.supabase.co','sb_publishable_3uKsB9JBn_VuzrYRIBqRHQ_HmbhjLgh');
+let myId=null,timer=0,busy=false;
+const mail=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)+'@p6game.app';
+const clean=u=>{const {pass,log,snaps,...d}=u;return d};
+const warn=()=>{const m=$('#msg');if(m)m.textContent='⚠️ เซฟออนไลน์ไม่สำเร็จ เช็กอินเทอร์เน็ตนะ'};
+const localSave=save;
+save=()=>{localSave();if(myId&&me&&U()){clearTimeout(timer);timer=setTimeout(push,500)}};
+async function push(){clearTimeout(timer);const u=me&&U();if(!myId||!u)return;const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:u.room||null,data:clean(u)});if(error)warn()}
+async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room};localSave();return data}
+auth=async function(reg){
+  if(busy)return;const n=$('#n').value.trim(),p=$('#pw').value;
+  if(!n||n==='__proto__'||n.toUpperCase()===ADMIN.name)return say('ใช้ชื่อนี้ไม่ได้');
+  let room=null;
+  if(reg){if(weak(p))return say(weak(p));if($('#g').value!=='6')return say('เกมนี้สำหรับพี่ ป.6 เท่านั้นนะ');room=$('#rm').value}
+  busy=true;say('กำลังเชื่อมต่อ...');
+  try{
+    const c={email:await mail(n),password:p},{data,error}=reg?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+    if(error)return say(/already/i.test(error.message)?'ชื่อนี้มีคนใช้แล้ว':reg?'สมัครไม่ได้: '+error.message:'ชื่อหรือรหัสผิด');
+    if(!data.session)return say('ต้องปิด Confirm email ใน Supabase ก่อน');
+    const rows=await pull();if(!rows)return say('โหลดข้อมูลไม่ได้ ตรวจว่ารัน SQL แล้ว');
+    myId=data.user.id;const row=rows.find(r=>r.id===myId);me=row?row.name:n;
+    if(!row)db.users[me]={name:me,room,score:0,best:0,level:1,stars:0,hearts:5,stage:0,done:0};
+    await push();menu();
+  }finally{busy=false}
+};
+const localHome=home;
+home=()=>{if(myId){push().then(()=>sb.auth.signOut());myId=null}localHome()};
+const localRank=rank;
+rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
+(async()=>{
+  const {data}=await sb.auth.getSession();
+  if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;return menu()}}
+  localHome();
+})();
+</script>
+</body>
+</html>
