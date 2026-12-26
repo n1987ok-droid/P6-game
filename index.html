@@ -192,7 +192,7 @@ function menu(){
   ${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (พรุ่งนี้มาใหม่)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
-  ${me===ADMIN.name?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){
@@ -527,7 +527,20 @@ const clean=u=>{const {pass,log,snaps,...d}=u;return d};
 const warn=()=>{const m=$('#msg');if(m)m.textContent='⚠️ เซฟออนไลน์ไม่สำเร็จ เช็กอินเทอร์เน็ตนะ'};
 const localSave=save;
 save=()=>{localSave();if(myId&&me&&U()){clearTimeout(timer);timer=setTimeout(push,500)}};
-async function push(){clearTimeout(timer);const u=me&&U();if(!myId||!u)return;const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:u.room||null,data:clean(u)});if(error)warn()}
+async function push(){
+  clearTimeout(timer);const u=me&&U();if(!myId||!u)return;
+  const {data:cur,error:e1}=await sb.from('players').select('data').eq('id',myId).single();
+  if(e1)return warn();
+  const s=(cur&&cur.data)||{},l=clean(u);
+  l.ban=s.ban;l.decided=s.decided;l.inbox=s.inbox||[];
+  l.prem=Math.max(l.prem||0,s.prem||0);
+  if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
+  const claimed=u.claimed||[];let add=0;
+  for(const g of l.inbox)if(!claimed.includes(g.id)){add+=g.amt;claimed.push(g.id)}
+  l.coins=(u.coins||0)+add;l.claimed=claimed.slice(-100);
+  Object.assign(u,{coins:l.coins,claimed:l.claimed,prem:l.prem,ban:l.ban});if(!l.req)delete u.req;
+  const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:u.room||null,data:l});if(error)warn();
+}
 async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room};localSave();return data}
 auth=async function(reg){
   if(busy)return;const n=$('#n').value.trim(),p=$('#pw').value;
@@ -542,7 +555,7 @@ auth=async function(reg){
     const rows=await pull();if(!rows)return say('โหลดข้อมูลไม่ได้ ตรวจว่ารัน SQL แล้ว');
     myId=data.user.id;const row=rows.find(r=>r.id===myId);me=row?row.name:n;
     if(!row)db.users[me]={name:me,room,score:0,best:0,level:1,stars:0,hearts:5,stage:0,done:0};
-    await push();menu();
+    await push();await checkAdm();menu();
   }finally{busy=false}
 };
 const localHome=home;
@@ -551,9 +564,37 @@ const localRank=rank;
 rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
 (async()=>{
   const {data}=await sb.auth.getSession();
-  if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;return menu()}}
+  if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;await checkAdm();await push();return menu()}}
   localHome();
 })();
+let isAdm=false;
+async function checkAdm(){const {data}=await sb.from('admins').select('id').eq('id',myId);isAdm=!!(data&&data.length)}
+const isPremR=r=>(r.data.prem||0)>Date.now(),banOnR=r=>!!(r.data.ban&&r.data.ban.until>Date.now());
+async function editPlayer(id,fn){const {data,error}=await sb.from('players').select('data').eq('id',id).single();if(error)return false;const d=fn(data.data||{});const {error:e2}=await sb.from('players').update({data:d}).eq('id',id);return !e2}
+async function oDecide(id,ok){const r=await editPlayer(id,s=>{if(!s.req)return s;const at=s.req.at,{req,...rest}=s;rest.decided={at};if(ok){rest.prem=Math.max(Date.now(),rest.prem||0)+30*864e5;if(req.sale)rest.fr=[...new Set([...(rest.fr||[]),'black'])]}else{rest.inbox=[...(rest.inbox||[]).slice(-29),{id:'r'+at,amt:req.coins||0}]}return rest});admin(r?(ok?'อนุมัติแล้ว ✅':'ปฏิเสธแล้ว (คืนเหรียญให้แล้ว)'):'ไม่สำเร็จ ลองใหม่')}
+async function oBan(id,days,why){const r=await editPlayer(id,s=>({...s,ban:{days,why,until:Date.now()+days*864e5}}));admin(r?'แบนแล้ว ⛔':'ไม่สำเร็จ')}
+async function oUnban(id){const r=await editPlayer(id,s=>{const {ban,...x}=s;return x});admin(r?'ปลดแบนแล้ว':'ไม่สำเร็จ')}
+async function oGive(id){const r=await editPlayer(id,s=>({...s,prem:Math.max(Date.now(),s.prem||0)+30*864e5}));admin(r?'ให้พรีเมี่ยมฟรี 30 วันแล้ว 🎁':'ไม่สำเร็จ')}
+async function oGift(){
+  const amt=Math.floor(+$('#oamt').value);if(!(amt>0&&amt<=1e6))return admin('ใส่จำนวนเหรียญ 1–1,000,000');
+  const {data}=await sb.from('players').select('id,name,data').limit(500);
+  const top=(data||[]).filter(r=>r.id!==myId&&!r.data.cheat&&(r.data.best||0)>0).sort((a,b)=>b.data.best-a.data.best)[0];
+  if(!top)return admin('ยังไม่มีคนติดอันดับ');
+  const ok=await editPlayer(top.id,s=>({...s,inbox:[...(s.inbox||[]).slice(-29),{id:'g'+Date.now(),amt}]}));
+  admin(ok?`แจก ${amt} เหรียญให้ ${esc(top.name)} แล้ว 🎁`:'ไม่สำเร็จ')
+}
+admin=async function(note=''){
+  if(!isAdm)return;
+  const {data:rows}=await sb.from('players').select('id,name,room,data').limit(500);
+  const list=rows||[],rooms=['ป.6/1','ป.6/2','ป.6/3',null];
+  const reqs=list.filter(r=>r.data.req);
+  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
+  show(`<h2 id="panel">🛠️ แผงแอดมิน (ออนไลน์)</h2><div class="msg">${note}</div>
+  <div class="c"><b>📩 คำขอพรีเมี่ยม (${reqs.length})</b>${reqs.map(r=>`<p>${esc(r.name)} · ${esc(r.room||'-')}</p><div class="grid">${btn('✅ อนุมัติ',`oDecide('${r.id}',true)`,'p')}${btn('❌ ปฏิเสธ',`oDecide('${r.id}',false)`,'d')}</div>`).join('')||'<p>ไม่มี</p>'}</div>
+  <div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
+  <div class="c"><b>👥 ผู้เล่น ${list.length} คน</b>${rooms.map(rm=>{const l=list.filter(r=>r.room===rm);return `<p><b>${rm||'ยังไม่เลือกห้อง'} = ${l.length} คน</b></p>${l.map(rowHtml).join('')}`}).join('')}</div>
+  ${btn('กลับเมนูเกม','menu()','w')}`);
+};
 </script>
 </body>
 </html>
