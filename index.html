@@ -85,7 +85,7 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .b0{height:90px;background:linear-gradient(#ffe45c,#e3a90f)}.b1{height:62px;background:linear-gradient(#fff,#b9c2d0)}.b2{height:44px;background:linear-gradient(#ffb25c,#b9641c)}
 .row{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 0}
 .side{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg)}
-[onclick^="adminForm"],[onclick^="chat("],[onclick^="shop("],[onclick^="report("],[onclick^="tipScreen"],[onclick^="authForm(0);say"]{display:none!important}
+[onclick^="adminForm"],[onclick^="authForm(0);say"]{display:none!important}
 </style>
 </head>
 <body>
@@ -192,7 +192,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
