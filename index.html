@@ -766,6 +766,99 @@ snowHit=async function(i){
     snowNext(m);
   },ok?700:1800);
 };
+let NEWS=[];
+async function refreshNews(){
+  const {data}=await sb.from('news').select('id,text,pop,created_at').order('id',{ascending:false}).limit(20);
+  if(!data)return false;
+  const before=NEWS.map(n=>n.id).join();
+  NEWS=data.reverse();
+  return before!==NEWS.map(n=>n.id).join();
+}
+news=function(u){return NEWS.map(n=>({id:'o'+n.id,text:'📢 '+n.text,pop:n.pop}))};
+popNews=function(){
+  if(!me||!$('.map'))return;
+  const u=U(),seen=u.seenNews||[];
+  const n=NEWS.slice().reverse().find(x=>x.pop&&!seen.includes('o'+x.id)&&u.popped!==x.id);
+  if(!n)return;
+  u.popped=n.id;save();beep(true);
+  const el=$('#boss');el.style.display='grid';
+  el.innerHTML=`<div class="c"><div class="big">📣</div><h2>${esc(n.text)}</h2>${btn('รับทราบ',"$('#boss').style.display='none'",'p')}</div>`;
+};
+bell=function(){
+  load();const u=U(),seen=u.seenNews||[],l=news(u);
+  show(`<h2>🔔 ประกาศ</h2>${l.map(n=>`<div class="c">${seen.includes(n.id)?'':'🔴 '}${esc(n.text)}</div>`).join('')||'<p>ยังไม่มีประกาศ</p>'}${btn('กลับหมู่บ้าน','menu()','p')}`);
+  u.seenNews=l.map(n=>n.id);save();
+};
+const _menu3=menu;
+menu=function(){
+  _menu3();
+  if(!myId||!U())return;
+  refreshNews().then(ch=>{if(ch){_menu0();popNews()}});
+};
+chat=async function(note=''){
+  const {data}=await sb.from('chat').select('name,room,i').order('id',{ascending:false}).limit(30);
+  const rows=(data||[]).reverse();
+  show(`<h2 id="chat">💬 แชท ป.6</h2><div class="c" style="text-align:left">${rows.map(c=>`<p style="margin:4px 0"><b>${esc(c.name)}</b>${c.room?` <small>${c.room}</small>`:''}: ${PRESET[c.i]}</p>`).join('')||'ยังไม่มีข้อความ'}</div><div class="msg">${note}</div><div class="grid">${PRESET.map((t,i)=>btn(t,`send(${i})`,i?'w':'d')).join('')}</div>${btn('กลับหมู่บ้าน','menu()','p')}`);
+};
+send=async function(i){
+  if(Date.now()-chatAt<5000)return chat('รอ 5 วินาทีก่อนส่งใหม่นะ');
+  chatAt=Date.now();
+  const {error}=await sb.from('chat').insert({sender_id:myId,name:me,room:U()?.room||null,i});
+  if(error)return chat('ส่งไม่สำเร็จ');
+  chat(i===0?'เรียกแอดมินแล้ว 📣':'');
+};
+async function oClearChat(){const {error}=await sb.from('chat').delete().gt('id',0);admin(error?'ล้างไม่สำเร็จ':'ล้างแชทแล้ว ✅')}
+report=function(){
+  show(`<div class="c"><h2>🚨 รายงานผู้เล่น</h2><select id="why" style="width:100%;min-height:44px;font:inherit">${WHY.map((w,i)=>`<option value="${i}">${w}</option>`).join('')}</select><input id="bad" placeholder="ชื่อในเกมของคนทำผิด" maxlength="16"><div id="msg" class="msg"></div>${btn('ส่งรายงาน','sendReport()','d')}</div>${btn('กลับ','rank()','w')}`);
+};
+sendReport=async function(){
+  const n=($('#bad').value||'').trim();
+  if(!n||n===me)return say('ใส่ชื่อคนอื่นนะ');
+  const {data:t}=await sb.from('players').select('id').eq('name',n).maybeSingle();
+  if(!t)return say('ไม่พบชื่อนี้');
+  const {error}=await sb.from('reports').insert({reporter:me,target:n,why:WHY[$('#why').value]});
+  say(error?'ส่งไม่สำเร็จ ลองใหม่':'ส่งแล้ว แอดมินจะตรวจสอบนะ');
+};
+tipScreen=function(note=''){
+  show(`${hud()}<div class="c"><h2>💸 โอนเหรียญให้แอดมิน</h2><p>เป็นเหรียญในเกมเท่านั้น ไม่มีเงินจริง</p><input id="tip" type="number" inputmode="numeric" min="1" placeholder="จำนวนเหรียญ"><div class="msg">${note}</div>${btn('โอน',"sure(this,'tip',sendTip)",'p')}${btn('กลับ','menu()','w')}</div>`);
+};
+sendTip=async function(){
+  const u=U(),a=+$('#tip').value;
+  if(!Number.isInteger(a)||a<1||a>(u.coins||0)&&!isAd(u))return tipScreen('ใส่จำนวนให้ถูก และไม่เกินที่มี');
+  if(!isAd(u)){u.coins-=a;save();await push()}
+  const {error}=await sb.from('tips').insert({sender_id:myId,sender:me,amount:a});
+  tipScreen(error?'โอนไม่สำเร็จ ลองใหม่':`โอน ${a} เหรียญแล้ว ✅`);
+};
+async function oAnnounce(pop){
+  const t=($('#nw').value||'').trim();
+  if(!t)return admin('พิมพ์ประกาศก่อนนะ');
+  if(pop){const today=new Date().toDateString();if(NEWS.filter(n=>n.pop&&new Date(n.created_at).toDateString()===today).length>=2)return admin('วันนี้ส่งแบบเด้งครบ 2 ครั้งแล้ว')}
+  const {error}=await sb.from('news').insert({text:t,pop});
+  if(error)return admin('ส่งไม่สำเร็จ');
+  await refreshNews();admin('ส่งประกาศแล้ว ✅');
+}
+admin=async function(note=''){
+  if(!isAdm)return;
+  const [pl,rq,ch,tp]=await Promise.all([
+    sb.from('players').select('id,name,room,data').limit(500),
+    sb.from('reports').select('reporter,target,why,created_at').order('id',{ascending:false}).limit(20),
+    sb.from('chat').select('name,room,created_at').eq('i',0).order('id',{ascending:false}).limit(10),
+    sb.from('tips').select('sender,amount,created_at').order('id',{ascending:false}).limit(20)]);
+  const list=pl.data||[],rooms=['ป.6/1','ป.6/2','ป.6/3',null];
+  const reqs=list.filter(r=>r.data.req);
+  const today=new Date().toDateString();
+  const popsToday=NEWS.filter(n=>n.pop&&new Date(n.created_at).toDateString()===today).length;
+  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
+  show(`<h2 id="panel">🛠️ แผงแอดมิน (ออนไลน์)</h2><div class="msg">${note}</div>
+  <div class="c"><b>📣 ส่งประกาศ</b><input id="nw" maxlength="100" placeholder="เช่น อีเวนท์แจกเหรียญ x2 เริ่มแล้ว!"><p>แบบเด้ง วันนี้ใช้แล้ว ${popsToday}/2</p><div class="grid">${btn('📣 เด้งในเกม','oAnnounce(true)','d')}${btn('🔔 ขึ้นแค่กระดิ่ง','oAnnounce(false)','w')}</div></div>
+  <div class="c"><b>📣 คนเรียกแอดมิน</b>${ch.data&&ch.data.length?ch.data.map(c=>`<p>${esc(c.name)} · ${esc(c.room||'-')}</p>`).join(''):'<p>ไม่มี</p>'}${btn('🧹 ล้างแชททั้งหมด','oClearChat()','w')}</div>
+  <div class="c"><b>📩 คำขอพรีเมี่ยม (${reqs.length})</b>${reqs.map(r=>`<p>${esc(r.name)} · ${esc(r.room||'-')}</p><div class="grid">${btn('✅ อนุมัติ',`oDecide('${r.id}',true)`,'p')}${btn('❌ ปฏิเสธ',`oDecide('${r.id}',false)`,'d')}</div>`).join('')||'<p>ไม่มี</p>'}</div>
+  <div class="c"><b>🚨 รายงานผู้เล่น</b>${(rq.data||[]).map(r=>`<p><b>${esc(r.reporter)}</b> แจ้ง <b>${esc(r.target)}</b>: ${esc(r.why)}</p>`).join('')||'<p>ไม่มี</p>'}</div>
+  <div class="c"><b>💸 เหรียญที่โอนให้แอดมิน</b>${(tp.data||[]).map(t=>`<p>${esc(t.sender)} · ${t.amount} 🪙</p>`).join('')||'<p>ไม่มี</p>'}</div>
+  <div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
+  <div class="c"><b>👥 ผู้เล่น ${list.length} คน</b>${rooms.map(rm=>{const l=list.filter(r=>r.room===rm);return `<p><b>${rm||'ยังไม่เลือกห้อง'} = ${l.length} คน</b></p>${l.map(rowHtml).join('')}`}).join('')}</div>
+  ${btn('กลับเมนูเกม','menu()','w')}`);
+};
 </script>
 </body>
 </html>
