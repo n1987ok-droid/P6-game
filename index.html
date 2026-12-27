@@ -155,7 +155,7 @@ const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['�
 function gacha(note=''){
   if(!live())return menu();
   const u=U(),own=u.ev||[];
-  show(hud()+`<div class="c"><h2>🎁 ตู้สุ่มเทศกาล</h2><p>หมดเขต 4 ม.ค. 2027 (เหลือ ${Math.ceil((END-Date.now())/864e5)} วัน)<br>ออกแบบละเท่าๆ กัน · ได้ซ้ำคืน 4 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','roll()','p')}</div><div class="c">${EVT.map((e,i)=>own.includes(i)?btn(`${e[0]} ${e[1]} ${pf(u).ev===i?'✅ ใส่อยู่':'· กดเพื่อใส่'}`,`wear(${i})`,'w'):`<p>🔒 ${e[0]} ${e[1]}</p>`).join('')}</div>${btn('กลับเมนู','menu()','w')}`);
+  show(hud()+`<div class="c"><h2>🎁 ตู้สุ่มเทศกาล</h2><p>หมดเขต 4 ม.ค. 2027 (เหลือ ${Math.ceil((END-Date.now())/864e5)} วัน)<br>ออกแบบละเท่าๆ กัน · ได้ซ้ำคืน 1500 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','roll()','p')}</div><div class="c">${EVT.map((e,i)=>own.includes(i)?btn(`${e[0]} ${e[1]} ${pf(u).ev===i?'✅ ใส่อยู่':'· กดเพื่อใส่'}`,`wear(${i})`,'w'):`<p>🔒 ${e[0]} ${e[1]}</p>`).join('')}</div>${btn('กลับเมนู','menu()','w')}`);
 }
 function roll(){
   if(!live())return menu();
@@ -658,7 +658,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 ประเทศใดอยู่ในทวีปอเมริกาเหนือ?|แคนาดา|อียิปต์|ฟิลิปปินส์|อินเดีย
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
 
-const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250]];
+const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250000000];
 function storeScreen(note=''){
   const u=U();
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
