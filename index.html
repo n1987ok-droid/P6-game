@@ -727,6 +727,45 @@ function czGiveUp(){
   show(`${hud()}<h2>🏳️ เฉลย</h2><div class="big">🎯 ${cz.t}</div><div class="c">${cz.sol} = ${cz.t}</div><p>ยอมแพ้แล้วไม่ได้เหรียญนะ</p>${btn('ข้อใหม่','czNew()','p')}${btn('กลับ','mini()','w')}`);
 }
 function czNew(){czMake();czScreen()}
+
+const _menu0=menu;
+menu=function(){
+  _menu0();
+  if(!myId||!U())return;
+  const was=isP(U());
+  push().then(()=>{if(U()&&document.getElementById('onl')&&isP(U())!==was)_menu0()});
+};
+async function snowSync(){
+  const {data,error}=await sb.from('world').select('hp,dmg').eq('id','snow').maybeSingle();
+  if(error||!data)return false;
+  db.snow={hp:data.hp,dmg:data.dmg||{},day:new Date().toDateString()};save();return true;
+}
+snowStart=async function(){
+  if(!snowOn()&&!snowDead())return menu();
+  if(!(await snowSync()))return say('เชื่อมต่อบอสสโนว์ไม่ได้ ลองใหม่นะ');
+  const u=U(),b=db.snow;
+  if(b.hp<=0&&(b.dmg||{})[me]>0&&!u.snowWin){u.snowWin=true;u.coins=(u.coins||0)+20;save()}
+  lives=5;snowNext(b.hp<=0?'🎉 บอสล้มแล้ว ทุกคนที่ช่วยตีได้รับ 20 🪙':'');
+};
+snowHit=async function(i){
+  if(snowBusy)return;snowBusy=true;
+  const ok=q.o[i]===q.a,card=$('[data-snow]');let m='';
+  if(ok){
+    const hit=Date.now()-snowAt<5000?1500:1000;
+    const {data,error}=await sb.rpc('hit_snow',{amt:hit});
+    if(error){snowBusy=false;return snowNext('เชื่อมต่อไม่ได้ ลองใหม่')}
+    const prev=db.snow.hp,hp=data??0,applied=Math.max(0,prev-hp);
+    db.snow.hp=hp;db.snow.dmg=db.snow.dmg||{};db.snow.dmg[me]=(db.snow.dmg[me]||0)+applied;
+    m=`💥 -${applied.toLocaleString()}`;beep(true);party(8);
+    if(hp<=0&&!U().snowWin){U().snowWin=true;U().coins=(U().coins||0)+20;m+=' · บอสล้ม! +20 🪙'}
+  }else{lives--;m=`🥶 ผิด! คำตอบคือ ${q.a}`;beep(false)}
+  save();card&&card.classList.add('boom');
+  setTimeout(()=>{
+    if(!me||(card&&!card.isConnected))return;
+    if(!lives&&db.snow.hp>0){menu();return say('หมดโอกาสรอบนี้ ลองใหม่ได้เลย')}
+    snowNext(m);
+  },ok?700:1800);
+};
 </script>
 </body>
 </html>
