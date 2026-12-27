@@ -174,7 +174,7 @@ const hud=()=>{const u=U();return profile(u,`เลเวล ${lv(u)} · ⭐${u.
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
   const y=scrollY;
-  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+btn('เสร็จแล้ว','menu()','p'));
+  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+btn('เสร็จแล้ว','menu()','p'));
   return y;
 }
 function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
@@ -377,7 +377,7 @@ function secret(){const u=U(),x=qd(u);if(!isP(u)||x.secret)return;x.secret=1;sav
 let rolling=false;
 function box(note=''){
   const u=U();
-  show(hud()+`<div class="c lux"><h2>🎰 ตู้สุ่มกรอบ</h2><div id="reel" style="font-size:80px">🎁</div><p>ธรรมดา 70% · หายาก 25% · ตำนาน 5%<br>ครั้งที่ 10 การันตีหายากขึ้นไป (อีก ${10-(u.pity||0)} ครั้ง)<br>ได้ซ้ำคืน 3 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','draw()','gold')}</div>${live()?btn('🎄 ตู้เทศกาล','gacha()','d'):''}<div class="c">${(u.fr||[]).map(k=>btn(`${FR[k][3]} ${FR[k][0]}${pf(u).sk===k&&pf(u).ev<0?' ✅':''}`,`useFr('${k}')`,'w')).join('')||'ยังไม่มีกรอบ ลองสุ่มดูสิ'}</div>`);
+  show(hud()+`<div class="c lux"><h2>🎰 ตู้สุ่มกรอบ</h2><div id="reel" style="font-size:80px">🎁</div><p>ธรรมดา 70% · หายาก 25% · ตำนาน 5%<br>ครั้งที่ 10 การันตีหายากขึ้นไป (อีก ${10-(u.pity||0)} ครั้ง)<br>ได้ซ้ำคืน 3 🪙</p><div class="msg">${note}</div>${btn('สุ่ม 1 ครั้ง (10 🪙)','draw()','gold')}</div>${live()?btn('🎄 ตู้เทศกาล','gacha()','d'):''}`);
 }
 function useFr(k){const u=U();u.pf=pf(u);u.pf.sk=k;u.pf.ev=-1;save();box()}
 function draw(){
@@ -661,7 +661,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250]];
 function storeScreen(note=''){
   const u=U();
-  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่ตู้สุ่ม 🎁</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function buyFrame(k){
   load();const u=U(),item=SHOP.find(x=>x[0]===k);
@@ -672,6 +672,12 @@ function buyFrame(k){
   u.fr=[...(u.fr||[]),k];save();
   storeScreen(`ซื้อ ${FR[k][0]} แล้ว ✅`);
 }
+
+function frameRow(){
+  const u=U(),p=pf(u),own=u.fr||[];
+  return `<div class="c"><b>🖼️ กรอบที่ซื้อ/สุ่มได้</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">${own.length?own.map(k=>`<button class="w ${p.sk===k?'on':''}" style="padding:4px;font-size:13px" onclick="setFrame('${k}')">${FR[k][3]} ${FR[k][0]}</button>`).join(''):'<p>ยังไม่มี ไปซื้อที่ร้านค้าหรือสุ่มก่อนนะ</p>'}</div>${p.sk?btn('ถอดกรอบ',"setFrame('')",'w'):''}</div>`;
+}
+function setFrame(k){const u=U();u.pf=pf(u);u.pf.sk=k;if(k)u.pf.ev=-1;save();editProfile()}
 </script>
 </body>
 </html>
