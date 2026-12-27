@@ -530,7 +530,7 @@ const localSave=save;
 save=()=>{localSave();if(myId&&me&&U()){clearTimeout(timer);timer=setTimeout(push,500)}};
 async function push(){
   clearTimeout(timer);const u=me&&U();if(!myId||!u)return;
-  const {data:cur,error:e1}=await sb.from('players').select('data').eq('id',myId).single();
+  const {data:cur,error:e1}=await sb.from('players').select('data').eq('id',myId).maybeSingle();
   if(e1)return warn();
   const s=(cur&&cur.data)||{},l=clean(u);
   l.ban=s.ban;l.decided=s.decided;l.inbox=s.inbox||[];
