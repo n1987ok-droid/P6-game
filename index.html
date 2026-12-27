@@ -192,7 +192,7 @@ function menu(){
   ${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (พรุ่งนี้มาใหม่)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -657,6 +657,21 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 ระบอบการปกครองของไทยในปัจจุบันคือ?|ประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข|สาธารณรัฐ|เผด็จการ|คอมมิวนิสต์
 ประเทศใดอยู่ในทวีปอเมริกาเหนือ?|แคนาดา|อียิปต์|ฟิลิปปินส์|อินเดีย
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
+
+const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250]];
+function storeScreen(note=''){
+  const u=U();
+  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่ตู้สุ่ม 🎁</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function buyFrame(k){
+  load();const u=U(),item=SHOP.find(x=>x[0]===k);
+  if(!item)return storeScreen('ไม่พบสินค้า');
+  if((u.fr||[]).includes(k))return storeScreen('มีกรอบนี้แล้ว');
+  if(!isAd(u)&&(u.coins||0)<item[1])return storeScreen('เหรียญไม่พอ');
+  if(!isAd(u))u.coins-=item[1];
+  u.fr=[...(u.fr||[]),k];save();
+  storeScreen(`ซื้อ ${FR[k][0]} แล้ว ✅`);
+}
 </script>
 </body>
 </html>
