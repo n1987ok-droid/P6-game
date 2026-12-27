@@ -525,7 +525,7 @@ function punish(i){const bad=$('#bad').value,k=$('#snap').value,p=$('#np').value
 const sb=supabase.createClient('https://ujqsvepczeowmydrravw.supabase.co','sb_publishable_3uKsB9JBn_VuzrYRIBqRHQ_HmbhjLgh');
 let myId=null,timer=0,busy=false;
 const mail=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)+'@p6game.app';
-const clean=u=>{const {pass,log,snaps,isAdmin,...d}=u;return d};
+const clean=u=>{const {pass,log,snaps,isAdmin,coins,synced,...d}=u;return d};
 const warn=()=>{const m=$('#msg');if(m)m.textContent='⚠️ เซฟออนไลน์ไม่สำเร็จ เช็กอินเทอร์เน็ตนะ'};
 const localSave=save;
 save=()=>{localSave();if(myId&&me&&U()){clearTimeout(timer);timer=setTimeout(push,500)}};
@@ -543,7 +543,7 @@ async function push(){
   Object.assign(u,{coins:l.coins,claimed:l.claimed,prem:l.prem,ban:l.ban});if(!l.req)delete u.req;
   const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:u.room||null,data:l});if(error)warn();
 }
-async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data,is_admin').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room,isAdmin:r.is_admin};localSave();return data}
+async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data,is_admin,coins').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room,isAdmin:r.is_admin,coins:r.coins,synced:r.coins};localSave();return data}
 auth=async function(reg){
   if(busy)return;const n=$('#n').value.trim(),p=$('#pw').value;
   if(!n||n==='__proto__'||n.toUpperCase()===ADMIN.name)return say('ใช้ชื่อนี้ไม่ได้');
@@ -859,6 +859,67 @@ admin=async function(note=''){
   <div class="c"><b>👥 ผู้เล่น ${list.length} คน</b>${rooms.map(rm=>{const l=list.filter(r=>r.room===rm);return `<p><b>${rm||'ยังไม่เลือกห้อง'} = ${l.length} คน</b></p>${l.map(rowHtml).join('')}`}).join('')}</div>
   ${btn('กลับเมนูเกม','menu()','w')}`);
 };
+
+async function walletSync(){
+  const u=U();if(!u||!myId||isAd(u))return true;
+  const d=(u.coins||0)-(u.synced??u.coins??0);
+  const {data,error}=await sb.rpc('sync_wallet',{earn:Math.max(d,0),spend:Math.max(-d,0)});
+  if(error){const {data:row}=await sb.from('players').select('coins').eq('id',myId).maybeSingle();if(row){u.coins=row.coins;u.synced=row.coins}return false}
+  u.coins=data;u.synced=data;return true;
+}
+async function syncOwned(){
+  const u=U();if(!u||!myId)return;
+  const {data}=await sb.from('owned').select('item').eq('player_id',myId);
+  if(!data)return;
+  const got=data.map(r=>r.item.replace('frame:','')).filter(k=>FR[k]);
+  u.fr=[...new Set([...(u.fr||[]),...got])];
+}
+const _push1=push;
+push=async function(){
+  if(myId&&U()&&!isAd(U())){await walletSync();await syncOwned()}
+  return _push1();
+};
+buyFrame=async function(k){
+  if(!FR[k]||!SHOP.find(x=>x[0]===k))return storeScreen('ไม่พบสินค้า');
+  await walletSync();
+  const {error}=await sb.rpc('buy_item',{item_key:'frame:'+k});
+  if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีกรอบนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
+  await walletSync();await syncOwned();save();
+  storeScreen(`ซื้อ ${FR[k][0]} แล้ว ✅`);
+};
+sendTip=async function(){
+  const u=U(),a=+$('#tip').value;
+  if(!Number.isInteger(a)||a<1)return tipScreen('ใส่จำนวนให้ถูก');
+  if(!isAd(u)){u.coins-=a;if(!(await walletSync()))return tipScreen('เหรียญไม่พอ')}
+  const {error}=await sb.from('tips').insert({sender_id:myId,sender:me,amount:a});
+  tipScreen(error?'บันทึกการโอนไม่สำเร็จ':`โอน ${a} เหรียญแล้ว ✅`);
+};
+sendReq=async function(){
+  load();const u=U();
+  if(!u.req){
+    const c=price();
+    if(!isAd(u)){u.coins-=c;if(!(await walletSync()))return shop(`เหรียญไม่พอ ต้องมี ${c} เหรียญ`)}
+    uid(u);u.req={at:Date.now(),coins:isAd(u)?0:c,sale:saleOn()};save();
+  }
+  shop('ส่งคำขอสมัครพรีเมี่ยมไปให้แอดมินแล้ว รอแอดมินอนุมัติ');
+};
+async function oDecide(id,ok){
+  const {data:row}=await sb.from('players').select('name,data').eq('id',id).maybeSingle();
+  if(!row||!row.data.req)return admin('ไม่มีคำขอนี้แล้ว');
+  const req=row.data.req;
+  if(!ok&&req.coins>0){const {error}=await sb.rpc('admin_grant',{target_name:row.name,amt:req.coins});if(error)return admin('คืนเหรียญไม่สำเร็จ ยังไม่ได้ปฏิเสธ')}
+  const r=await editPlayer(id,s=>{if(!s.req)return s;const {req:_,...rest}=s;rest.decided={at:req.at};if(ok){rest.prem=Math.max(Date.now(),rest.prem||0)+30*864e5;if(req.sale)rest.fr=[...new Set([...(rest.fr||[]),'black'])]}return rest});
+  admin(r?(ok?'อนุมัติแล้ว ✅':'ปฏิเสธแล้ว (คืนเหรียญแล้ว)'):'ไม่สำเร็จ ลองใหม่');
+}
+async function oGift(){
+  const amt=Math.floor(+$('#oamt').value);
+  if(!(amt>0&&amt<=1e6))return admin('ใส่จำนวนเหรียญ 1–1,000,000');
+  const {data}=await sb.from('players').select('id,name,data').limit(500);
+  const top=(data||[]).filter(r=>r.id!==myId&&!r.data.cheat&&(r.data.best||0)>0).sort((a,b)=>b.data.best-a.data.best)[0];
+  if(!top)return admin('ยังไม่มีคนติดอันดับ');
+  const {error}=await sb.rpc('admin_grant',{target_name:top.name,amt});
+  admin(error?'แจกไม่สำเร็จ':`แจก ${amt} เหรียญให้ ${esc(top.name)} แล้ว 🎁`);
+}
 </script>
 </body>
 </html>
