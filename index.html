@@ -658,7 +658,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 ประเทศใดอยู่ในทวีปอเมริกาเหนือ?|แคนาดา|อียิปต์|ฟิลิปปินส์|อินเดีย
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
 
-const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250000000];
+const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250000000]];
 function storeScreen(note=''){
   const u=U();
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
