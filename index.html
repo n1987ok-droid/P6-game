@@ -189,8 +189,8 @@ function menu(){
   ${STAGES.map((n,i)=>{const [e,...t]=n.split(' ');return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}px;--k:${POS[i][2]}" onclick="go(${i})"><b>${e}</b><small>${i===6?(u.won&&lv(u)>=10?'🔴 ':'🔒 '):i<u.stage?'✅ ':i>u.stage?'🔒 ':'🔴 '}${t.join(' ')}</small></button>`}).join('')}
   <div id="hero">${PF.e[pf(u).e]}<small>${esc(u.name)}</small></div></div>
   <div id="msg" class="msg">แตะอาคารที่มี 🔴 เพื่อเริ่มด่าน · ${'❤️'.repeat(u.hearts)}</div>
-  ${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
-  ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (พรุ่งนี้มาใหม่)':'🚪 ห้องบอสลับ','secret()','p'):''}
+  ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
+  ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
   ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
@@ -305,7 +305,7 @@ function answer(ok){
     next();
   },1100);
 }
-function over(why='หัวใจหมดแล้ว'){inOnet=false;const s=U().score;Object.assign(U(),{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เริ่มเกมใหม่','menu()','p')}`)}
+function over(why='หัวใจหมดแล้ว'){inOnet=false;const s=U().score;Object.assign(U(),{boss:null,hearts:5});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เล่นต่อ','menu()','p')}`)}
 function win(){quest('boss');U().won=1;const u=U(),st=u.hearts>=4?3:u.hearts>=2?2:1,s=u.score;u.stars+=st;Object.assign(u,{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">🎉</div><h1>YOU WIN!</h1><div class="c">คะแนนรวม ${s}<div class="big">${'⭐'.repeat(st)}</div></div>${btn('เล่นอีกรอบ','menu()','p')}${btn('🏆 ดูอันดับ','rank()')}`);party(50);beep(true)}
 const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+v],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['⛄ ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
 function rank(mine=true,c=0){load();const [title,val,fmt]=CATS[c],u=me&&!isAd(U())&&!U().cheat?U():null;mine=mine&&!!u;
@@ -391,7 +391,7 @@ function draw(){
   setTimeout(()=>{rolling=false;if(!reel.isConnected)return;box(`ได้ ${FR[k][3]} ${FR[k][0]}${dup?' (ซ้ำ)':' ใหม่!'}`);
     if(t===2){const e=document.createElement('div');e.className='ray';document.body.append(e);setTimeout(()=>e.remove(),2300);party(40);beep(true);setTimeout(()=>beep(true),350)}else beep(true)},1200);
 }
-function mini(note=''){if(lv(U())<2&&!isAd(U()))return say('🔒 มินิเกมปลดล็อกที่เลเวล 2');show(`${hud()}<h2>🎯 มินิเกม</h2><div class="msg">${note}</div>${btn('⚽ ยิงจุดโทษ','kick()','p')}${btn('🧁 ร้านคัพเค้ก','cake()')}<p>ชนะครั้งแรกของวัน ได้เกมละ 3 🪙</p>`)}
+function mini(note=''){if(lv(U())<2&&!isAd(U()))return say('🔒 มินิเกมปลดล็อกที่เลเวล 2');show(`${hud()}<h2>🎯 มินิเกม</h2><div class="msg">${note}</div>${btn('⚽ ยิงจุดโทษ','kick()','p')}${btn('🧮 คิดเลขให้ได้เลขนั้น','czScreen()','p')}${btn('🧁 ร้านคัพเค้ก','cake()')}<p>ชนะครั้งแรกของวัน ได้เกมละ 3 🪙</p>`)}
 function reward(k){const u=U(),x=qd(u);party();beep(true);if(x[k])return mini('ชนะแล้ว! 🎉 (วันนี้รับเหรียญเกมนี้แล้ว)');x[k]=1;u.coins=(u.coins||0)+3;save();mini('ชนะแล้ว! +3 🪙')}
 function kick(n=0,g=0,t='เลือกมุมยิง'){
   if(n===5)return g>=3?reward('kick'):mini(`ได้ ${g}/5 ต้อง 3 ลูกขึ้นไป`);
@@ -454,18 +454,19 @@ function tipScreen(note=''){show(`${hud()}<div class="c"><h2>💸 โอนเ�
 function sendTip(){const u=U(),a=+$('#tip').value;if(!Number.isInteger(a)||a<1||a>(u.coins||0))return tipScreen('ใส่จำนวนให้ถูก และไม่เกินเหรียญที่มี');u.coins-=a;db.tips=[...(db.tips||[]),{by:me,a,at:Date.now()}].slice(-20);save();tipScreen(`โอน ${a} เหรียญแล้ว ✅`)}
 function tipBox(){return `<div class="c"><b>💸 เหรียญที่มีคนโอนมา</b>${(db.tips||[]).slice().reverse().map(t=>`<br>${esc(t.by)} · ${t.a} 🪙 · ${when(t.at)}`).join('')||'<br>ยังไม่มี'}</div>`}
 const canSave=()=>{try{localStorage.setItem('t','1');localStorage.removeItem('t');return true}catch(e){return false}};
-const snowOn=()=>Date.now()<Date.parse('2027-01-31T12:00:00+07:00');
+const snowDead=()=>!!(db.snow&&db.snow.hp<=0);
+const snowOn=()=>Date.now()<Date.parse('2027-01-31T12:00:00+07:00')&&!snowDead();
 const SNOW=30000;let lives=5,snowAt=0,snowBusy=false;
-function snowState(){const d=new Date().toDateString();if(!db.snow||(db.snow.hp<=0&&db.snow.day!==d))db.snow={hp:SNOW,day:d,dmg:{}};return db.snow}
-function snowStart(){if(lv(U())<4&&!isAd(U()))return say('🔒 บอสสโนว์ปลดล็อกที่เลเวล 4');if(!snowOn())return menu();load();lives=5;snowNext()}
+function snowState(){const d=new Date().toDateString();if(!db.snow)db.snow={hp:SNOW,day:d,dmg:{}};return db.snow}
+function snowStart(){if(lv(U())<4&&!isAd(U()))return say('🔒 บอสสโนว์ปลดล็อกที่เลเวล 4');if(!snowOn()&&!snowDead())return menu();load();lives=5;snowNext()}
 function snowNext(msg=''){
-  if(!snowOn())return menu();
+  if(!snowOn()&&!snowDead())return menu();
   const b=snowState();save();q=make(rand([0,1,2,3,4]));snowAt=Date.now();snowBusy=false;
   const top=Object.entries(b.dmg).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n,d],i)=>`${i+1}. ${esc(n)} ${d.toLocaleString()}`).join('<br>');
   show(`<div class="c" id="card" data-snow><div class="big">⛄</div><h2>บอสสโนว์</h2><progress max="${SNOW}" value="${b.hp}"></progress><b>❤️ บอส ${b.hp.toLocaleString()} / 30,000</b><div class="msg">${msg}</div>${b.hp>0?`<p>โอกาสของเรา ${'💙'.repeat(lives)}</p><h2>${q.t}</h2>${q.o.map((o,i)=>btn(o,`snowHit(${i})`)).join('')}`:'<p>🎉 บอสละลายแล้ว! พรุ่งนี้เกิดใหม่</p>'}</div>${top?`<div class="c">🏅 ตีแรงสุด<br>${top}</div>`:''}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function snowHit(i){
-  if(snowBusy)return;if(!snowOn())return menu();snowBusy=true;load();const b=snowState(),ok=q.o[i]===q.a,card=$('[data-snow]');let m;
+  if(snowBusy)return;if(!snowOn()&&!snowDead())return menu();snowBusy=true;load();const b=snowState(),ok=q.o[i]===q.a,card=$('[data-snow]');let m;
   if(b.hp<=0)return snowNext();
   if(ok){const hit=Math.min(b.hp,Date.now()-snowAt<5000?1500:1000);b.hp-=hit;b.dmg[me]=(b.dmg[me]||0)+hit;m=`💥 -${hit.toLocaleString()}`;beep(true);party(8)}
   else{lives--;m=`🥶 ผิด! คำตอบคือ ${q.a}`;beep(false)}
@@ -481,7 +482,7 @@ function mailScreen(note=''){
   const u=U(),x=mailbox(u);save();
   const open=x.sent.filter(d=>!x.got.includes(d));
   const cal=Array.from({length:lastDay()},(_,i)=>i+1).map(d=>`<div style="border:2px solid var(--ink);border-radius:8px;font-size:12px;background:${x.got.includes(d)?'#22b96b55':x.sent.includes(d)?'#ffcf3388':'transparent'}">${d}<br>${x.got.includes(d)?'✅':gift_of(d)+'🪙'}</div>`).join('');
-  show(`<h2>📬 กล่องจดหมาย</h2><div class="msg">${note}</div>${open.map(d=>`<div class="c">✉️ รางวัลล็อกอินวันที่ ${d}: ${gift_of(d)} 🪙${btn('รับของ',`claim(${d})`,'gold')}</div>`).join('')||'<p>วันนี้รับครบแล้ว พรุ่งนี้มาใหม่นะ</p>'}<div class="c"><b>ปฏิทินเดือนนี้</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${cal}</div></div>${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`<h2>📬 กล่องจดหมาย</h2><div class="msg">${note}</div>${open.map(d=>`<div class="c">✉️ รางวัลล็อกอินวันที่ ${d}: ${gift_of(d)} 🪙${btn('รับของ',`claim(${d})`,'gold')}</div>`).join('')||'<p>วันนี้รับครบแล้ว ไม่เกิดใหม่แล้วนะ</p>'}<div class="c"><b>ปฏิทินเดือนนี้</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${cal}</div></div>${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function claim(d){load();const u=U(),x=mailbox(u);if(!x.sent.includes(d)||x.got.includes(d))return mailScreen();x.got.push(d);u.coins=(u.coins||0)+gift_of(d);save();beep(true);party();mailScreen(`ได้รับ ${gift_of(d)} เหรียญ 🎉`)}
 const PRESET=['@admin','แก้บัคหน่อย','สวัสดีทุกคน 👋🏻','มาเล่นด้วยกัน 🎮','เก่งมาก 👏','บ๊ายบาย 🌙'];let chatAt=0;
@@ -556,16 +557,16 @@ auth=async function(reg){
     const rows=await pull();if(!rows)return say('โหลดข้อมูลไม่ได้ ตรวจว่ารัน SQL แล้ว');
     myId=data.user.id;const row=rows.find(r=>r.id===myId);me=row?row.name:n;
     if(!row)db.users[me]={name:me,room,score:0,best:0,level:1,stars:0,hearts:5,stage:0,done:0};
-    await push();await checkAdm();menu();
+    await push();await checkAdm();joinPresence();menu();
   }finally{busy=false}
 };
 const localHome=home;
-home=()=>{if(myId){push().then(()=>sb.auth.signOut());myId=null}localHome()};
+home=()=>{leavePresence();if(myId){push().then(()=>sb.auth.signOut());myId=null}localHome()};
 const localRank=rank;
 rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
 (async()=>{
   const {data}=await sb.auth.getSession();
-  if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;await checkAdm();await push();return menu()}}
+  if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;await checkAdm();await push();joinPresence();return menu()}}
   localHome();
 })();
 let isAdm=false;
@@ -678,6 +679,54 @@ function frameRow(){
   return `<div class="c"><b>🖼️ กรอบที่ซื้อ/สุ่มได้</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">${own.length?own.map(k=>`<button class="w ${p.sk===k?'on':''}" style="padding:4px;font-size:13px" onclick="setFrame('${k}')">${FR[k][3]} ${FR[k][0]}</button>`).join(''):'<p>ยังไม่มี ไปซื้อที่ร้านค้าหรือสุ่มก่อนนะ</p>'}</div>${p.sk?btn('ถอดกรอบ',"setFrame('')",'w'):''}</div>`;
 }
 function setFrame(k){const u=U();u.pf=pf(u);u.pf.sk=k;if(k)u.pf.ev=-1;save();editProfile()}
+
+let chan=null,online=[];
+function joinPresence(){
+  if(chan||!myId)return;
+  chan=sb.channel('p6-online',{config:{presence:{key:myId}}});
+  chan.on('presence',{event:'sync'},()=>{online=Object.values(chan.presenceState()).map(a=>a[0]).filter(x=>x&&x.name);paintOnline()});
+  chan.subscribe(async st=>{if(st==='SUBSCRIBED'&&me)await chan.track({name:me})});
+}
+function leavePresence(){if(chan){sb.removeChannel(chan);chan=null;online=[]}}
+function onlineHtml(){return `🟢 ออนไลน์ ${online.length} คน<br><small>${online.map(x=>esc(x.name)).join(', ')||'-'}</small>`}
+function onlineBox(){return `<div class="c" id="onl">${onlineHtml()}</div>`}
+function paintOnline(){const el=document.getElementById('onl');if(el)el.innerHTML=onlineHtml()}
+
+let cz={t:0,nums:[],sol:''};
+function czMake(){
+  for(;;){
+    const n=[0,0,0,0].map(()=>1+(Math.random()*12|0));
+    const ops=[0,0,0].map(()=>rand(['+','-','*','/']));
+    let v=n[0],expr=`${n[0]}`,ok=true;
+    for(let i=0;i<3;i++){
+      const b=n[i+1],o=ops[i];
+      if(o==='+')v+=b;else if(o==='-')v-=b;else if(o==='*')v*=b;
+      else{if(v%b!==0){ok=false;break}v/=b}
+      expr=`(${expr}${o}${b})`;
+    }
+    if(ok&&v>=1&&v<=200){cz={t:v,nums:n,sol:expr};return}
+  }
+}
+function czEval(e){
+  if(!/^[0-9+\-*/() ]+$/.test(e))return null;
+  try{const v=Function('"use strict";return ('+e+')')();return typeof v==='number'&&isFinite(v)?v:null}catch(x){return null}
+}
+function czScreen(note=''){
+  if(!cz.t)czMake();
+  show(`${hud()}<h2>🧮 คิดเลขให้ได้เลขนั้น</h2><div class="big">🎯 ${cz.t}</div><p>ใช้เลข ${cz.nums.join(' · ')} ให้ครบทุกตัว ตัวละ 1 ครั้ง<br>ใช้ + - * / และวงเล็บได้</p><input id="ce" maxlength="60" autocomplete="off" placeholder="เช่น (1+2)*3"><div class="msg">${note}</div>${btn('ตรวจคำตอบ','czCheck()','p')}${btn('🏳️ ยอมแพ้ (ดูเฉลย)','czGiveUp()','w')}${btn('กลับ','mini()','w')}`);
+}
+function czCheck(){
+  const e=($('#ce').value||'').replace(/\s/g,'');
+  const v=czEval(e);
+  const used=(e.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',');
+  const want=[...cz.nums].sort((a,b)=>a-b).join(',');
+  if(v===null||used!==want||v!==cz.t){beep(false);return czScreen('ยังไม่ถูก เริ่มใหม่ตั้งแต่ต้นนะ')}
+  beep(true);party(10);czMake();reward('calc');
+}
+function czGiveUp(){
+  show(`${hud()}<h2>🏳️ เฉลย</h2><div class="big">🎯 ${cz.t}</div><div class="c">${cz.sol} = ${cz.t}</div><p>ยอมแพ้แล้วไม่ได้เหรียญนะ</p>${btn('ข้อใหม่','czNew()','p')}${btn('กลับ','mini()','w')}`);
+}
+function czNew(){czMake();czScreen()}
 </script>
 </body>
 </html>
