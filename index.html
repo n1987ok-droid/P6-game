@@ -86,6 +86,7 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .row{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:4px 0}
 .side{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg)}
 [onclick^="adminForm"],[onclick^="authForm(0);say"]{display:none!important}
+.map{background:radial-gradient(circle at 50% 30%,#3b2a7a,#12123a 70%)!important}
 </style>
 </head>
 <body>
@@ -184,7 +185,7 @@ function menu(){
   const u=U();if(u.ban&&u.ban.why.startsWith('ค้างค่า')){delete u.ban;delete u.block}if(u.locked){home();return show(`<div class="big">🔒</div><h2>บัญชีนี้ถูกล็อกชั่วคราว รอแอดมินปลดล็อก</h2>${btn('กลับหน้าแรก','home()','w')}`)}if(banned(u))return banScreen();if(!ROOMS.includes(u.room))return pickRoom();if(!u.read&&!isAd(u))return rules();if(u.hearts<=0)return over();if(me!==ADMIN.name)db.last=me;quest('login');mailbox(U());save();setTimeout(popNews,300);
   const xp=u.xp??u.best;
   show(`<div class="top"><span>⭐ Lv. ${lv(u)}</span><progress max="100" value="${lv(u)===100?100:xp%100}"></progress><span>🪙 ${coin(u)}</span><button aria-label="ประกาศ" onclick="bell()" style="width:auto;min-height:44px;margin:0;padding:2px 8px;white-space:nowrap">🔔${unread(u)?`<b style="background:var(--r);color:#fff;border-radius:12px;padding:0 6px;margin-left:2px">${unread(u)}</b>`:''}</button></div>
-  <div class="map">${[['🌲',4,60],['🌴',88,55],['🌲',90,290],['⛄',4,285],['🏮',36,150],['🏮',60,150],['🌲',46,385]].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
+  <div class="c" style="background:linear-gradient(90deg,#ffd84d,#ff6fae,#7c5cff);color:#24305e;font-weight:600;text-align:center">🎆 สวัสดีปีใหม่ 2027 🎊</div><div class="map">${[['🎆',4,60],['🎇',88,55],['🎉',90,290],['🎊',4,285],['🥳',36,150],['✨',60,150],['🎈',46,385]].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
   <button style="left:50%;top:205px;--k:#24305e" onclick="go(U().stage)"><b style="font-size:76px">🏫</b><small>Taladbangbo game</small></button>
   ${STAGES.map((n,i)=>{const [e,...t]=n.split(' ');return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}px;--k:${POS[i][2]}" onclick="go(${i})"><b>${e}</b><small>${i===6?(u.won&&lv(u)>=10?'🔴 ':'🔒 '):i<u.stage?'✅ ':i>u.stage?'🔒 ':'🔴 '}${t.join(' ')}</small></button>`}).join('')}
   <div id="hero">${PF.e[pf(u).e]}<small>${esc(u.name)}</small></div></div>
@@ -192,7 +193,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('⛄ บอสสโนว์ (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -307,7 +308,7 @@ function answer(ok){
 }
 function over(why='หัวใจหมดแล้ว'){inOnet=false;const s=U().score;Object.assign(U(),{boss:null,hearts:5});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เล่นต่อ','menu()','p')}`)}
 function win(){quest('boss');U().won=1;const u=U(),st=u.hearts>=4?3:u.hearts>=2?2:1,s=u.score;u.stars+=st;Object.assign(u,{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">🎉</div><h1>YOU WIN!</h1><div class="c">คะแนนรวม ${s}<div class="big">${'⭐'.repeat(st)}</div></div>${btn('เล่นอีกรอบ','menu()','p')}${btn('🏆 ดูอันดับ','rank()')}`);party(50);beep(true)}
-const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+v],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['⛄ ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
+const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+v],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['🎆 ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
 function rank(mine=true,c=0){load();const [title,val,fmt]=CATS[c],u=me&&!isAd(U())&&!U().cheat?U():null;mine=mine&&!!u;
   const all=Object.values(db.users).filter(x=>x.name.trim().toUpperCase()!==ADMIN.name&&!x.cheat&&!x.isAdmin).sort((a,b)=>val(b)-val(a)||b.best-a.best),room=u?all.filter(x=>x.room===u.room):[],list=mine?room:all;
   const tag=x=>`<b style="color:${PF.color[pf(x).color]}">${isP(x)?'👑 ':''}${esc(x.name)}</b>`;
@@ -458,12 +459,12 @@ const snowDead=()=>!!(db.snow&&db.snow.hp<=0);
 const snowOn=()=>Date.now()<Date.parse('2027-01-31T12:00:00+07:00')&&!snowDead();
 const SNOW=30000;let lives=5,snowAt=0,snowBusy=false;
 function snowState(){const d=new Date().toDateString();if(!db.snow)db.snow={hp:SNOW,day:d,dmg:{}};return db.snow}
-function snowStart(){if(lv(U())<4&&!isAd(U()))return say('🔒 บอสสโนว์ปลดล็อกที่เลเวล 4');if(!snowOn()&&!snowDead())return menu();load();lives=5;snowNext()}
+function snowStart(){if(lv(U())<4&&!isAd(U()))return say('🔒 ปีศาจนับถอยหลังปลดล็อกที่เลเวล 4');if(!snowOn()&&!snowDead())return menu();load();lives=5;snowNext()}
 function snowNext(msg=''){
   if(!snowOn()&&!snowDead())return menu();
   const b=snowState();save();q=make(rand([0,1,2,3,4]));snowAt=Date.now();snowBusy=false;
   const top=Object.entries(b.dmg).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n,d],i)=>`${i+1}. ${esc(n)} ${d.toLocaleString()}`).join('<br>');
-  show(`<div class="c" id="card" data-snow><div class="big">⛄</div><h2>บอสสโนว์</h2><progress max="${SNOW}" value="${b.hp}"></progress><b>❤️ บอส ${b.hp.toLocaleString()} / 30,000</b><div class="msg">${msg}</div>${b.hp>0?`<p>โอกาสของเรา ${'💙'.repeat(lives)}</p><h2>${q.t}</h2>${q.o.map((o,i)=>btn(o,`snowHit(${i})`)).join('')}`:'<p>🎉 บอสละลายแล้ว! พรุ่งนี้เกิดใหม่</p>'}</div>${top?`<div class="c">🏅 ตีแรงสุด<br>${top}</div>`:''}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`<div class="c" id="card" data-snow><div class="big">🎆</div><h2>ปีศาจนับถอยหลัง</h2><progress max="${SNOW}" value="${b.hp}"></progress><b>❤️ บอส ${b.hp.toLocaleString()} / 30,000</b><div class="msg">${msg}</div>${b.hp>0?`<p>โอกาสของเรา ${'💙'.repeat(lives)}</p><h2>${q.t}</h2>${q.o.map((o,i)=>btn(o,`snowHit(${i})`)).join('')}`:'<p>🎉 บอสละลายแล้ว! พรุ่งนี้เกิดใหม่</p>'}</div>${top?`<div class="c">🏅 ตีแรงสุด<br>${top}</div>`:''}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function snowHit(i){
   if(snowBusy)return;if(!snowOn()&&!snowDead())return menu();snowBusy=true;load();const b=snowState(),ok=q.o[i]===q.a,card=$('[data-snow]');let m;
@@ -742,7 +743,7 @@ async function snowSync(){
 }
 snowStart=async function(){
   if(!snowOn()&&!snowDead())return menu();
-  if(!(await snowSync()))return say('เชื่อมต่อบอสสโนว์ไม่ได้ ลองใหม่นะ');
+  if(!(await snowSync()))return say('เชื่อมต่อปีศาจนับถอยหลังไม่ได้ ลองใหม่นะ');
   const u=U(),b=db.snow;
   if(b.hp<=0&&(b.dmg||{})[me]>0&&!u.snowWin){u.snowWin=true;u.coins=(u.coins||0)+20;save()}
   lives=5;snowNext(b.hp<=0?'🎉 บอสล้มแล้ว ทุกคนที่ช่วยตีได้รับ 20 🪙':'');
