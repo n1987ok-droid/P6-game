@@ -593,7 +593,7 @@ admin=async function(note=''){
   const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
   show(`<h2 id="panel">🛠️ แผงแอดมิน (ออนไลน์)</h2><div class="msg">${note}</div>
   <div class="c"><b>📩 คำขอพรีเมี่ยม (${reqs.length})</b>${reqs.map(r=>`<p>${esc(r.name)} · ${esc(r.room||'-')}</p><div class="grid">${btn('✅ อนุมัติ',`oDecide('${r.id}',true)`,'p')}${btn('❌ ปฏิเสธ',`oDecide('${r.id}',false)`,'d')}</div>`).join('')||'<p>ไม่มี</p>'}</div>
-  <div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
+  <div class="c"><b>🪙 ส่งเหรียญให้ใครก็ได้</b><input id="gname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="gamt" type="number" inputmode="numeric" min="1" placeholder="จำนวนเหรียญ">${btn('🎁 ส่งเหรียญ','oGiveTo()','gold')}</div><div class="c"><b>🔑 ตั้งรหัสใหม่ให้ผู้เล่น</b><p>ดูรหัสเดิมไม่ได้ ตั้งรหัสใหม่แทนได้</p><input id="pname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="ppw" type="password" placeholder="รหัสใหม่ 6–12 ตัว" maxlength="12">${btn('ตั้งรหัสใหม่','oResetPw()','w')}</div><div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
   <div class="c"><b>👥 ผู้เล่น ${list.length} คน</b>${rooms.map(rm=>{const l=list.filter(r=>r.room===rm);return `<p><b>${rm||'ยังไม่เลือกห้อง'} = ${l.length} คน</b></p>${l.map(rowHtml).join('')}`}).join('')}</div>
   ${btn('กลับเมนูเกม','menu()','w')}`);
 };
@@ -855,7 +855,7 @@ admin=async function(note=''){
   <div class="c"><b>📩 คำขอพรีเมี่ยม (${reqs.length})</b>${reqs.map(r=>`<p>${esc(r.name)} · ${esc(r.room||'-')}</p><div class="grid">${btn('✅ อนุมัติ',`oDecide('${r.id}',true)`,'p')}${btn('❌ ปฏิเสธ',`oDecide('${r.id}',false)`,'d')}</div>`).join('')||'<p>ไม่มี</p>'}</div>
   <div class="c"><b>🚨 รายงานผู้เล่น</b>${(rq.data||[]).map(r=>`<p><b>${esc(r.reporter)}</b> แจ้ง <b>${esc(r.target)}</b>: ${esc(r.why)}</p>`).join('')||'<p>ไม่มี</p>'}</div>
   <div class="c"><b>💸 เหรียญที่โอนให้แอดมิน</b>${(tp.data||[]).map(t=>`<p>${esc(t.sender)} · ${t.amount} 🪙</p>`).join('')||'<p>ไม่มี</p>'}</div>
-  <div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
+  <div class="c"><b>🪙 ส่งเหรียญให้ใครก็ได้</b><input id="gname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="gamt" type="number" inputmode="numeric" min="1" placeholder="จำนวนเหรียญ">${btn('🎁 ส่งเหรียญ','oGiveTo()','gold')}</div><div class="c"><b>🔑 ตั้งรหัสใหม่ให้ผู้เล่น</b><p>ดูรหัสเดิมไม่ได้ ตั้งรหัสใหม่แทนได้</p><input id="pname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="ppw" type="password" placeholder="รหัสใหม่ 6–12 ตัว" maxlength="12">${btn('ตั้งรหัสใหม่','oResetPw()','w')}</div><div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
   <div class="c"><b>👥 ผู้เล่น ${list.length} คน</b>${rooms.map(rm=>{const l=list.filter(r=>r.room===rm);return `<p><b>${rm||'ยังไม่เลือกห้อง'} = ${l.length} คน</b></p>${l.map(rowHtml).join('')}`}).join('')}</div>
   ${btn('กลับเมนูเกม','menu()','w')}`);
 };
@@ -919,6 +919,21 @@ async function oGift(){
   if(!top)return admin('ยังไม่มีคนติดอันดับ');
   const {error}=await sb.rpc('admin_grant',{target_name:top.name,amt});
   admin(error?'แจกไม่สำเร็จ':`แจก ${amt} เหรียญให้ ${esc(top.name)} แล้ว 🎁`);
+}
+
+async function oGiveTo(){
+  const n=($('#gname').value||'').trim(),a=Math.floor(+$('#gamt').value);
+  if(!n)return admin('ใส่ชื่อผู้เล่นก่อนนะ');
+  if(!(a>0&&a<=1e6))return admin('จำนวนต้องอยู่ระหว่าง 1–1,000,000');
+  const {error}=await sb.rpc('admin_grant',{target_name:n,amt:a});
+  admin(error?'ส่งไม่สำเร็จ: ไม่พบชื่อนี้ หรือยังไม่ได้ตั้งค่าฐานข้อมูล':`ส่ง ${a} เหรียญให้ ${esc(n)} แล้ว ✅`);
+}
+async function oResetPw(){
+  const n=($('#pname').value||'').trim(),p=$('#ppw').value||'';
+  if(!n)return admin('ใส่ชื่อผู้เล่นก่อนนะ');
+  if(p.length<6||p.length>12)return admin('รหัสใหม่ต้องมี 6–12 ตัว');
+  const {error}=await sb.rpc('admin_reset_pw',{target_name:n,new_pw:p});
+  admin(error?'ตั้งรหัสไม่สำเร็จ: ไม่พบชื่อนี้ หรือยังไม่ได้ตั้งค่าฐานข้อมูล':`ตั้งรหัสใหม่ให้ ${esc(n)} แล้ว ✅ แจ้งเจ้าของด้วยตัวเอง`);
 }
 </script>
 </body>
