@@ -175,7 +175,7 @@ const hud=()=>{const u=U();return profile(u,`เลเวล ${lv(u)} · ⭐${u.
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
   const y=scrollY;
-  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+btn('เสร็จแล้ว','menu()','p'));
+  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+petRow()+btn('เสร็จแล้ว','menu()','p'));
   return y;
 }
 function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
@@ -935,6 +935,79 @@ async function oResetPw(){
   if(p.length<6||p.length>12)return admin('รหัสใหม่ต้องมี 6–12 ตัว');
   const {error}=await sb.rpc('admin_reset_pw',{target_name:n,new_pw:p});
   admin(error?'ตั้งรหัสไม่สำเร็จ: ไม่พบชื่อนี้ หรือยังไม่ได้ตั้งค่าฐานข้อมูล':`ตั้งรหัสใหม่ให้ ${esc(n)} แล้ว ✅ แจ้งเจ้าของด้วยตัวเอง`);
+}
+
+const PETS={
+  dog:{n:'หมา',e:'🐶',price:30,buff:'⚔️ โจมตี +2'},
+  cat:{n:'แมว',e:'🐱',price:50,buff:'⚡ ความเร็ว +3'},
+  bird:{n:'นก',e:'🐦',price:70,buff:'💨 หลบ +2'},
+  rabbit:{n:'กระต่าย',e:'🐰',price:90,buff:'❤️ พลังชีวิต +20'},
+  frog:{n:'กบ',e:'🐸',price:150,buff:'🛡️ ป้องกัน +3'},
+  snake:{n:'งู',e:'🐍',price:230,buff:'🗡️ โจมตี +5 · ⚡ +2'},
+  dragon:{n:'มังกร',e:'🐉',price:700,buff:'🔥 โจมตี +10 · ❤️ +50 · 🛡️ +5'}
+};
+const PET_COST=20;
+syncOwned=async function(){
+  const u=U();if(!u||!myId)return;
+  const {data}=await sb.from('owned').select('item').eq('player_id',myId);
+  if(!data)return;
+  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];
+  u.pets=data.filter(r=>r.item.startsWith('pet:')).map(r=>r.item.slice(4)).filter(k=>PETS[k]);
+};
+box=function(note=''){
+  show(hud()+`<div class="c lux"><h2>🎰 ตู้สุ่ม</h2><div id="reel" style="font-size:52px">🎁</div><div class="msg">${note}</div>${btn('🖼️ สุ่มกรอบ (10 🪙)','draw()','gold')}${btn(`🐾 สุ่มสัตว์เลี้ยง (${PET_COST} 🪙)`,'petRoll()','d')}</div>${live()?btn('🎄 ตู้เทศกาล','gacha()','d'):''}${btn('กลับหมู่บ้าน','menu()','w')}`);
+};
+async function petRoll(){
+  await walletSync();
+  const {data,error}=await sb.rpc('roll_pet',{cost:PET_COST});
+  if(error)return box(/not enough/.test(error.message)?`เหรียญไม่พอ (ต้องมี ${PET_COST} 🪙)`:'สุ่มไม่สำเร็จ ลองใหม่');
+  await walletSync();await syncOwned();save();
+  const raw=String(data),dup=raw.startsWith('dup:'),key=raw.replace('dup:','');
+  beep(true);party(10);
+  box(dup?`ซ้ำ ${PETS[key].e} ${PETS[key].n} คืนให้ 10 🪙`:`ได้ ${PETS[key].e} ${PETS[key].n}! ดูได้ที่โปรไฟล์`);
+}
+storeScreen=function(note=''){
+  const u=U(),own=u.fr||[],pets=u.pets||[];
+  const fr=SHOP.filter(x=>FR[x[0]]).map(([k,p])=>`<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`).join('');
+  const pt=Object.entries(PETS).map(([k,v])=>`<div class="c" style="padding:6px 8px"><b>${v.e} ${v.n}</b> · ${v.price} 🪙<br><small>บัฟ: ${v.buff}</small><div class="grid">${pets.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyPet('${k}')`,'gold')}</div></div>`).join('');
+  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><h3>🖼️ กรอบ</h3>${fr}<h3>🐾 สัตว์เลี้ยง</h3>${pt}${btn('กลับหมู่บ้าน','menu()','w')}`);
+};
+async function buyPet(k){
+  if(!PETS[k])return storeScreen('ไม่พบสินค้า');
+  await walletSync();
+  const {error}=await sb.rpc('buy_item',{item_key:'pet:'+k});
+  if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีสัตว์เลี้ยงนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
+  await walletSync();await syncOwned();save();
+  storeScreen(`ซื้อ ${PETS[k].e} ${PETS[k].n} แล้ว ✅`);
+}
+function petRow(){
+  const u=U(),own=u.pets||[];
+  return `<div class="c"><b>🐾 สัตว์เลี้ยง</b>${own.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">${own.map(k=>`<button class="w ${u.pet===k?'on':''}" style="padding:4px;font-size:13px" onclick="setPet('${k}')">${PETS[k].e} ${PETS[k].n}</button>`).join('')}</div><p><small>${u.pet?'บัฟ: '+PETS[u.pet].buff:'ยังไม่ได้เลือกสัตว์เลี้ยง'}</small></p>`:'<p>ยังไม่มีสัตว์เลี้ยง ไปซื้อที่ร้านค้าหรือสุ่มดูนะ</p>'}</div>`;
+}
+function setPet(k){const u=U();if(!(u.pets||[]).includes(k))return;u.pet=k;save();editProfile()}
+
+syncOwned=async function(){
+  const u=U();if(!u||!myId)return;
+  const {data}=await sb.from('owned').select('item,nick').eq('player_id',myId);
+  if(!data)return;
+  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];
+  const pets=data.filter(r=>r.item.startsWith('pet:')&&PETS[r.item.slice(4)]);
+  u.pets=pets.map(r=>r.item.slice(4));
+  u.petNames=Object.fromEntries(pets.filter(r=>r.nick).map(r=>[r.item.slice(4),r.nick]));
+};
+function petLabel(k){const u=U();return `${PETS[k].e} ${(u.petNames||{})[k]||PETS[k].n}`}
+function petRow(){
+  const u=U(),own=u.pets||[];
+  if(!own.length)return '<div class="c"><b>🐾 สัตว์เลี้ยง</b><p>ยังไม่มีสัตว์เลี้ยง ไปซื้อที่ร้านค้าหรือสุ่มดูนะ</p></div>';
+  return `<div class="c"><b>🐾 สัตว์เลี้ยง</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px">${own.map(k=>`<button class="w ${u.pet===k?'on':''}" style="padding:4px;font-size:13px" onclick="setPet('${k}')">${petLabel(k)}</button>`).join('')}</div>${u.pet?`<p><small>บัฟ: ${PETS[u.pet].buff}</small></p><input id="pn" maxlength="12" placeholder="ตั้งชื่อให้ ${PETS[u.pet].n} (1–12 ตัว)"><div class="grid">${btn('💾 บันทึกชื่อ','renamePet()','p')}</div>`:'<p>กดเลือกสัตว์เลี้ยงก่อนนะ</p>'}</div>`;
+}
+async function renamePet(){
+  const u=U(),k=u.pet,n=(($('#pn')&&$('#pn').value)||'').trim();
+  if(!k)return editProfile();
+  if(!n||n.length>12){if($('#pn'))$('#pn').placeholder='ชื่อต้องมี 1–12 ตัวอักษร';return}
+  const {error}=await sb.from('owned').update({nick:n}).eq('player_id',myId).eq('item','pet:'+k);
+  if(error){if($('#pn'))$('#pn').placeholder='ตั้งชื่อไม่สำเร็จ ลองใหม่';return}
+  u.petNames={...(u.petNames||{}),[k]:n};save();editProfile();
 }
 </script>
 </body>
