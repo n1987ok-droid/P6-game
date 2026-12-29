@@ -212,7 +212,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${lvBtn()}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${lvBtn()}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -325,7 +325,7 @@ function answer(ok){
     if(combo%5===0&&u.hearts<5){u.hearts++;bonus+=' +1 ❤️'}
   }else{combo=0;u.hearts--;$('#card').classList.add('boom')}
   if(f){boss.n++;u.boss=boss}
-  if(!ok&&inOnet&&ex!==null)u.exw++;say(((ok?YES:NO)[q.s]||(ok?'ถูกต้อง!':'ยังไม่ถูก'))+(ok?bonus:' -1 ❤️'+(inOnet&&ex!==null?' · คำตอบคือ '+q.a:'')));save();
+  if(!ok)addMiss();if(!ok&&inOnet&&ex!==null)u.exw++;say(((ok?YES:NO)[q.s]||(ok?'ถูกต้อง!':'ยังไม่ถูก'))+(ok?bonus:' -1 ❤️'+(inOnet&&ex!==null?' · คำตอบคือ '+q.a:'')));save();
   const who=me;
   setTimeout(()=>{
     if(me!==who||!$('#card'))return;
@@ -1164,6 +1164,20 @@ function setPc(k){const u=U(),y=scrollY;if(!isP(u))return;u.pf=pf(u);u.pf.pc=k;u
 
 // แบนเนอร์พื้นฐานขยับได้ (ยกเว้นแบบสีพื้นอันแรก)
 PF.banner.forEach((v,i)=>{if(/gradient/.test(v))PF.banner[i]=v+';background-size:180% 180%;animation:xbg 3s ease-in-out infinite alternate'});
+
+function addMiss(){const u=U();u.miss=[[q.t,q.a,...q.o.filter(o=>o!==q.a)],...(u.miss||[]).filter(d=>d[0]!==q.t)].slice(0,30)}
+let rv=null;
+function review(note=''){
+  const l=U().miss||[];
+  if(!l.length)return show(`${hud()}<h2>📝 ทบทวนข้อที่ผิด</h2><div class="msg">${note}</div><p>ไม่มีข้อที่ต้องทบทวนแล้ว เก่งมาก 🎉</p>${btn('กลับหมู่บ้าน','menu()','w')}`);
+  const d=l[Math.random()*l.length|0];rv={d,o:mix(d.slice(1))};
+  show(`${hud()}<h2>📝 ทบทวนข้อที่ผิด</h2><p>เหลือ ${l.length} ข้อ · ไม่เสียหัวใจ</p><div class="msg">${note}</div><div class="c"><b>${d[0]}</b></div>${rv.o.map((o,i)=>btn(o,`rvAns(${i})`)).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function rvAns(i){
+  if(!rv)return;const u=U(),{d,o}=rv,ok=o[i]===d[1];rv=null;beep(ok);
+  if(ok){u.miss=u.miss.filter(x=>x[0]!==d[0]);u.coins=(u.coins||0)+1;save()}
+  review(ok?'ถูกต้อง! +1 🪙':`ยังไม่ถูก คำตอบคือ ${d[1]}`);
+}
 </script>
 </body>
 </html>
