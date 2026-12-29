@@ -191,7 +191,7 @@ function menu(){
   <div id="msg" class="msg">แตะอาคารที่มี 🔴 เพื่อเริ่มด่าน · ${'❤️'.repeat(u.hearts)}</div>
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
-  <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +2<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +3<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +5</div>
+  <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
   ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('📚 ด่านเสริม','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
@@ -297,9 +297,9 @@ function answer(ok){
   const u=U(),f=!inOnet&&u.stage===5;!ok&&q.s===0?sfx(true):beep(ok);
   let bonus='';
   if(ok){
-    combo++;u.right=(u.right||0)+1;u.mc=Math.max(u.mc||0,combo);const fast=Date.now()-t0<5000?5:0,extra=Math.min(combo-1,4)*5;
+    combo++;u.right=(u.right||0)+1;u.coins=(u.coins||0)+1;u.mc=Math.max(u.mc||0,combo);const fast=Date.now()-t0<5000?5:0,extra=Math.min(combo-1,4)*5;
     const before=lv(u);addScore(20+fast+extra);f?boss.ok++:inOnet&&ex!==null?u.exd++:u.done++;party();
-    bonus=` +${20+fast+extra}${fast?' ⚡ไวมาก':''}${combo>1?' 🔥x'+combo:''}`;
+    bonus=` +1 🪙 +${20+fast+extra}${fast?' ⚡ไวมาก':''}${combo>1?' 🔥x'+combo:''}`;
     quest('right');if(lv(u)>before)bonus+=' 🆙 เลเวลอัป!';
     if(combo%5===0&&u.hearts<5){u.hearts++;bonus+=' +1 ❤️'}
   }else{combo=0;u.hearts--;$('#card').classList.add('boom')}
@@ -375,7 +375,7 @@ const saleTag=()=>saleOn()?`<div class="c lux">🔥 SALE เหลือเว�
 setInterval(()=>document.querySelectorAll('.cd').forEach(e=>e.textContent=left()),1000);
 function toggleSale(){load();db.sale=saleOn()?0:Date.now()+3*864e5;save();admin(saleOn()?'เปิด SALE แล้ว 🔥':'ปิด SALE แล้ว')}
 function qd(u){const d=new Date().toDateString();if(!u.qd||u.qd.d!==d)u.qd={d,right:0,got:{},secret:0};return u.qd}
-function quest(k){const u=U();if(!u)return;const x=qd(u);if(k==='right'&&++x.right<10)return save();if(!x.got[k]){x.got[k]=1;u.coins=(u.coins||0)+{login:2,right:3,boss:5}[k]}save()}
+function quest(k){const u=U();if(!u)return;const x=qd(u);if(k==='right'&&++x.right<10)return save();if(!x.got[k]){x.got[k]=1;u.coins=(u.coins||0)+{login:5,right:10,boss:15}[k]}save()}
 function shop(note=''){
   const u=U(),sale=saleOn();
   show(`${saleTag()}<div class="c lux"><h2>👑 PREMIUM</h2><p>${sale?'<s>100</s> ':''}<b>${price()} เหรียญ</b> / 30 วัน</p><p>กรอบทอง · มงกุฎ 👑<br>แบนเนอร์พรีเมี่ยม 3 แบบ · ห้องบอสลับ</p>${isP(u)?`<p>พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน</p>`:''}<div class="msg">${note}</div>${U().req?'<p>⏳ ส่งคำขอแล้ว รอแอดมินอนุมัติ</p>':btn(`สมัครพรีเมี่ยม ${price()} เหรียญ`,'confirmPrem()','gold')}</div>${sale?'<p>ซื้อช่วง SALE ได้กรอบ BLACK 🖤</p>':''}${btn('กลับหมู่บ้าน','menu()','w')}`);
@@ -398,8 +398,8 @@ function draw(){
   setTimeout(()=>{rolling=false;if(!reel.isConnected)return;box(`ได้ ${FR[k][3]} ${FR[k][0]}${dup?' (ซ้ำ)':' ใหม่!'}`);
     if(t===2){const e=document.createElement('div');e.className='ray';document.body.append(e);setTimeout(()=>e.remove(),2300);party(40);beep(true);setTimeout(()=>beep(true),350)}else beep(true)},1200);
 }
-function mini(note=''){if(lv(U())<2&&!isAd(U()))return say('🔒 มินิเกมปลดล็อกที่เลเวล 2');show(`${hud()}<h2>🎯 มินิเกม</h2><div class="msg">${note}</div>${btn('⚽ ยิงจุดโทษ','kick()','p')}${btn('🧮 คิดเลขให้ได้เลขนั้น','czScreen()','p')}${btn('🧁 ร้านคัพเค้ก','cake()')}<p>ชนะครั้งแรกของวัน ได้เกมละ 3 🪙</p>`)}
-function reward(k){const u=U(),x=qd(u);party();beep(true);if(x[k])return mini('ชนะแล้ว! 🎉 (วันนี้รับเหรียญเกมนี้แล้ว)');x[k]=1;u.coins=(u.coins||0)+3;save();mini('ชนะแล้ว! +3 🪙')}
+function mini(note=''){if(lv(U())<2&&!isAd(U()))return say('🔒 มินิเกมปลดล็อกที่เลเวล 2');show(`${hud()}<h2>🎯 มินิเกม</h2><div class="msg">${note}</div>${btn('⚽ ยิงจุดโทษ','kick()','p')}${btn('🧮 คิดเลขให้ได้เลขนั้น','czScreen()','p')}${btn('🧁 ร้านคัพเค้ก','cake()')}<p>ชนะครั้งแรกของวัน ได้เกมละ 10 🪙</p>`)}
+function reward(k){const u=U(),x=qd(u);party();beep(true);if(x[k])return mini('ชนะแล้ว! 🎉 (วันนี้รับเหรียญเกมนี้แล้ว)');x[k]=1;u.coins=(u.coins||0)+10;save();mini('ชนะแล้ว! +10 🪙')}
 function kick(n=0,g=0,t='เลือกมุมยิง'){
   if(n===5)return g>=3?reward('kick'):mini(`ได้ ${g}/5 ต้อง 3 ลูกขึ้นไป`);
   show(`<div class="c"><h2>⚽ ลูกที่ ${n+1}/5 · เข้า ${g}</h2><div class="big">🥅🧤</div><div class="msg">${t}</div>${['⬅️ ซ้าย','⬆️ กลาง','➡️ ขวา'].map((d,i)=>btn(d,`shoot(${n},${g},${i})`)).join('')}</div>`);
@@ -665,7 +665,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 ประเทศใดอยู่ในทวีปอเมริกาเหนือ?|แคนาดา|อียิปต์|ฟิลิปปินส์|อินเดีย
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
 
-const SHOP=[['blue',40],['green',40],['pink',40],['fire',120],['ice',120],['bolt',120],['dragon',250],['galaxy',250]];
+const SHOP=[['blue',80],['green',80],['pink',80],['fire',240],['ice',240],['bolt',240],['dragon',500],['galaxy',500]];
 function storeScreen(note=''){
   const u=U();
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
@@ -943,13 +943,13 @@ async function oResetPw(){
 }
 
 const PETS={
-  dog:{n:'หมา',e:'🐶',price:30,buff:'⚔️ โจมตี +2'},
-  cat:{n:'แมว',e:'🐱',price:50,buff:'⚡ ความเร็ว +3'},
-  bird:{n:'นก',e:'🐦',price:70,buff:'💨 หลบ +2'},
-  rabbit:{n:'กระต่าย',e:'🐰',price:90,buff:'❤️ พลังชีวิต +20'},
-  frog:{n:'กบ',e:'🐸',price:150,buff:'🛡️ ป้องกัน +3'},
-  snake:{n:'งู',e:'🐍',price:230,buff:'🗡️ โจมตี +5 · ⚡ +2'},
-  dragon:{n:'มังกร',e:'🐉',price:700,buff:'🔥 โจมตี +10 · ❤️ +50 · 🛡️ +5'}
+  dog:{n:'หมา',e:'🐶',price:60,buff:'⚔️ โจมตี +2'},
+  cat:{n:'แมว',e:'🐱',price:100,buff:'⚡ ความเร็ว +3'},
+  bird:{n:'นก',e:'🐦',price:140,buff:'💨 หลบ +2'},
+  rabbit:{n:'กระต่าย',e:'🐰',price:180,buff:'❤️ พลังชีวิต +20'},
+  frog:{n:'กบ',e:'🐸',price:300,buff:'🛡️ ป้องกัน +3'},
+  snake:{n:'งู',e:'🐍',price:460,buff:'🗡️ โจมตี +5 · ⚡ +2'},
+  dragon:{n:'มังกร',e:'🐉',price:1400,buff:'🔥 โจมตี +10 · ❤️ +50 · 🛡️ +5'}
 };
 const PET_COST=20;
 syncOwned=async function(){
@@ -1037,13 +1037,13 @@ const EX=[
 let exBag=[];
 function exPick(){if(!exBag.length)exBag=mix(EX[ex].q);return exBag.pop()}
 function exScreen(note=''){
-  show(`${hud()}<h2>📚 ด่านเสริม</h2><p>ตอบถูก 5 ข้อเพื่อผ่าน ครั้งแรกของแต่ละวันได้ 3 🪙</p><div class="msg">${note}</div>${EX.map((e,i)=>btn(`${qd(U())['ex'+i]?'✅ ':''}${e.n}`,`goEx(${i})`,'p')).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>📚 ด่านเสริม</h2><p>ตอบถูก 5 ข้อเพื่อผ่าน ครั้งแรกของแต่ละวันได้ 10 🪙</p><div class="msg">${note}</div>${EX.map((e,i)=>btn(`${qd(U())['ex'+i]?'✅ ':''}${e.n}`,`goEx(${i})`,'p')).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function goEx(i){const u=U();if(u.hearts<=0)return over();ex=i;inOnet=true;exBag=[];u.exd=0;save();next()}
 function exDone(){
   const u=U(),x=qd(u),k='ex'+ex,first=!x[k];inOnet=false;
-  if(first){x[k]=1;u.coins=(u.coins||0)+3}
-  save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +3 🪙':''}`);
+  if(first){x[k]=1;u.coins=(u.coins||0)+10}
+  save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':''}`);
 }
 </script>
 </body>
