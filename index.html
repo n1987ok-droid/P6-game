@@ -212,7 +212,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${lvBtn()}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${tipCard()}${lvBtn()}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -1178,6 +1178,91 @@ function rvAns(i){
   if(ok){u.miss=u.miss.filter(x=>x[0]!==d[0]);u.coins=(u.coins||0)+1;save()}
   review(ok?'ถูกต้อง! +1 🪙':`ยังไม่ถูก คำตอบคือ ${d[1]}`);
 }
+
+let D=null;
+const petE=()=>PETS[U().pet]?.e||'🥚';
+function duelMenu(note=''){
+  duelQuit();
+  show(`${hud()}<h2>⚔️ ดวลสัตว์เลี้ยง</h2><p>ตอบถูกสัตว์เลี้ยงจะโจมตี ตอบเร็วกว่าตีแรงขึ้น</p><p style="font-size:48px">${petE()}</p><div class="msg">${note}</div>${btn('สร้างห้องดวล',"duelJoin(String(1000+(Math.random()*9000|0)),true)",'p')}<input id="dc" inputmode="numeric" maxlength="4" placeholder="รหัสดวล 4 หลักจากเพื่อน">${btn('เข้าดวล',"duelCode()",'gold')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function duelCode(){const c=$('#dc').value.trim();/^\d{4}$/.test(c)?duelJoin(c,false):duelMenu('ใส่รหัส 4 หลักก่อนนะ')}
+function duelQuit(){if(!D)return;clearTimeout(D.to);clearTimeout(D.wait);clearInterval(D.watch);sb.removeChannel(D.ch);D=null}
+function duelJoin(code,host){
+  duelQuit();
+  const d=D={code,host,me:{id:myId,n:U().name,e:petE()},op:null,n:0,hp:[100,100],ans:{}};
+  d.ch=sb.channel('duel-'+code,{config:{presence:{key:myId}}});
+  const on=(ev,f)=>d.ch.on('broadcast',{event:ev},({payload})=>{if(D===d)f(payload)});
+  d.ch.on('presence',{event:'sync'},()=>{
+    if(D!==d)return;
+    const l=Object.values(d.ch.presenceState()).map(x=>x[0]);
+    if(d.op){if(!d.over&&!l.some(x=>x.id===d.op.id))duelEnd('เพื่อนออกจากการดวล');return}
+    if(d.host){const g=l.find(x=>x.id!==myId&&!x.host);if(g){d.op=g;d.ch.send({type:'broadcast',event:'start',payload:{h:d.me,g:g.id}});duelRound()}}
+  });
+  on('start',m=>{if(d.host)return;if(m.g!==myId)return duelMenu('ห้องนี้เต็มแล้ว');d.op=m.h;clearTimeout(d.wait)});
+  on('q',m=>{if(!d.host&&d.op)duelShow(m)});
+  on('ans',m=>{if(d.host&&d.op&&m.id===d.op.id&&m.n===d.n){d.ans.g=m;duelResolve()}});
+  on('res',m=>{if(!d.host&&d.op)duelResult(m)});
+  d.ch.subscribe(async st=>{
+    if(D!==d)return;
+    if(st==='SUBSCRIBED')await d.ch.track({...d.me,host});
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')duelMenu('เชื่อมต่อไม่ได้ ลองใหม่');
+  });
+  show(`<div id="duel"><h2>⚔️ รหัสดวล ${code}</h2><p style="font-size:48px">${d.me.e}</p><p>${host?'บอกรหัสนี้ให้เพื่อน แล้วรอสักครู่':'กำลังเข้าห้อง...'}</p>${btn('ยกเลิก','duelMenu()','w')}</div>`);
+  if(!host)d.wait=setTimeout(()=>{if(D===d&&!d.op)duelMenu('ไม่พบห้องนี้')},8000);
+  d.watch=setInterval(()=>{if(!$('#duel'))duelQuit()},500);
+}
+function duelBars(){
+  const d=D,mine=d.host?d.hp[0]:d.hp[1],his=d.host?d.hp[1]:d.hp[0];
+  return `<div class="grid">${[[d.me,mine],[d.op,his]].map(([p,h])=>`<div class="c"><div style="font-size:40px">${p.e}</div><b>${esc(p.n)}</b><br><progress max="100" value="${h}" style="width:100%"></progress><br>❤️ ${h}</div>`).join('')}</div>`;
+}
+function duelRound(){
+  const d=D;if(!d||d.over)return;d.n++;d.ans={};
+  const x=make(Math.random()*5|0),m={n:d.n,t:x.t,o:x.o,a:x.a};
+  d.ch.send({type:'broadcast',event:'q',payload:m});duelShow(m);
+  d.to=setTimeout(()=>{if(D===d)duelResolve(true)},14000);
+}
+function duelShow(m){
+  const d=D;d.q=m;d.n=m.n;d.done=false;d.at=Date.now();
+  show(`<div id="duel">${duelBars()}<p>รอบ ${m.n}/10 · มีเวลา 12 วินาที</p><div class="c"><b>${m.t}</b></div>${m.o.map((o,i)=>btn(o,`duelPick(${i})`)).join('')}<div class="msg" id="dm"></div></div>`);
+}
+function duelPick(i){
+  const d=D;if(!d||d.done||d.over)return;d.done=true;
+  const ms=Date.now()-d.at,r={id:myId,n:d.n,ok:d.q.o[i]===d.q.a&&ms<=12000,ms};
+  $('#dm').textContent='ส่งคำตอบแล้ว รอเพื่อน...';
+  if(d.host){d.ans.h=r;duelResolve()}else d.ch.send({type:'broadcast',event:'ans',payload:r});
+}
+function duelResolve(late){
+  const d=D,{h,g}=d.ans;if(d.resolved===d.n||(!late&&!(h&&g)))return;
+  d.resolved=d.n;clearTimeout(d.to);
+  const hit=(x,y)=>x?.ok?20+(!y?.ok||x.ms<y.ms?8:0):0,dh=hit(g,h),dg=hit(h,g);
+  d.hp=[Math.max(0,d.hp[0]-dh),Math.max(0,d.hp[1]-dg)];
+  const m={hp:d.hp,hit:[dg,dh],a:d.q.a,end:d.hp.includes(0)||d.n>=10};
+  d.ch.send({type:'broadcast',event:'res',payload:m});duelResult(m);
+  if(!m.end)d.to=setTimeout(()=>{if(D===d)duelRound()},2500);
+}
+function duelResult(m){
+  const d=D,k=d.host?0:1;d.hp=m.hp;d.done=true;
+  const msg=`คำตอบคือ ${m.a} · คุณตี ${m.hit[k]} · โดน ${m.hit[1-k]}`;
+  beep(m.hit[k]>0);
+  if(!m.end)return show(`<div id="duel">${duelBars()}<div class="msg">${msg}</div></div>`);
+  const a=m.hp[k],b=m.hp[1-k];
+  if(a>b){
+    const u=U(),x=qd(u);let t='คุณชนะ 🏆';
+    if((x.duel||0)<5){x.duel=(x.duel||0)+1;u.coins=(u.coins||0)+20;t+=' +20 🪙';save()}
+    party(30);duelEnd(t);
+  }else duelEnd(a<b?'แพ้รอบนี้ ลองใหม่นะ':'เสมอกัน 🤝');
+}
+function duelEnd(t){
+  const d=D;d.over=true;
+  show(`<div id="duel">${duelBars()}<h2>${t}</h2>${btn('ดวลอีกครั้ง','duelMenu()','p')}${btn('กลับหมู่บ้าน','duelQuit();menu()','w')}</div>`);
+  clearTimeout(d.to);
+}
+
+const TIPS=['ตอบถูกได้ข้อละ 1 🪙 เล่นบ่อยยิ่งรวย','กด ✅ บนแผนที่เพื่อเล่นด่านซ้ำ ผ่านแล้วได้ 5 🪙','📝 ทบทวนข้อที่ผิดไม่เสียหัวใจ ตอบถูกได้ 1 🪙','🗓️ เควสประจำสัปดาห์ครบทุกอันได้ถึง 600 🪙','ผ่านบทแบบไม่ผิดเลย ได้ 3 ดาว','⚔️ ในการดวล ตอบถูกและเร็วกว่าจะตีแรงขึ้น','เลเวลอัปแล้วอย่าลืมกด 🎁 รับรางวัล','อย่าบอกรหัสผ่านให้ใคร แม้แต่เพื่อนสนิท'];
+let tipN=Math.random()*TIPS.length|0;
+function tipCard(){return `<div class="c"><b>💡 ทริควันนี้</b><p id="tip">${TIPS[tipN]}</p><div class="grid">${btn('ทริคถัดไป','nextTip()','w')}${btn('ดูทั้งหมด','allTips()','w')}</div></div>`}
+function nextTip(){tipN=(tipN+1)%TIPS.length;$('#tip').textContent=TIPS[tipN]}
+function allTips(){show(`${hud()}<h2>💡 คำแนะนำและทริค</h2>${TIPS.map(t=>`<div class="c">${t}</div>`).join('')}${btn('กลับหมู่บ้าน','menu()','p')}`)}
 </script>
 </body>
 </html>
