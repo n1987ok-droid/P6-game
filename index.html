@@ -87,6 +87,16 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .side{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg)}
 [onclick^="adminForm"],[onclick^="authForm(0);say"]{display:none!important}
 .map{background:radial-gradient(circle at 50% 30%,#3b2a7a,#12123a 70%)!important}
+.nm{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;animation:xbg 3s linear infinite alternate}
+.nm-gold{background-image:linear-gradient(90deg,#b8860b,#ffd700,#b8860b)}
+.nm-silver{background-image:linear-gradient(90deg,#6b7280,#c9d1dc,#6b7280)}
+.nm-rain{background-image:linear-gradient(90deg,#ff3b3b,#ff9500,#22c55e,#2f7bff,#b16cff)}
+.nm-ice{background-image:linear-gradient(90deg,#0891b2,#67e8f9,#0891b2)}
+.nm-fire{background-image:linear-gradient(90deg,#dc2626,#ff9500,#dc2626)}
+.nm-sakura{background-image:linear-gradient(90deg,#db2777,#f9a8d4,#db2777)}
+.nm-emerald{background-image:linear-gradient(90deg,#047857,#34d399,#047857)}
+.nm-galaxy{background-image:linear-gradient(90deg,#4338ca,#d946ef,#22d3ee,#4338ca)}
+@keyframes xbg{from{background-position:0 0}to{background-position:100% 100%}}
 </style>
 </head>
 <body>
@@ -155,6 +165,10 @@ const XI={'banner:sunset':['แบนเนอร์อาทิตย์ตก'
 'emoji:seal':['แมวน้ำ','🦭',800],'emoji:alien':['เอเลี่ยน','👽',1500],'emoji:king':['ราชาสิงโต','🦁',2500],
 'banner:ny2027':['แบนเนอร์พลุปีใหม่ (LIMITED)','radial-gradient(circle at 20% 30%,#ffd60a 0 6%,transparent 7%),radial-gradient(circle at 75% 60%,#ff2d95 0 7%,transparent 8%),radial-gradient(circle at 55% 20%,#3ee8ff 0 5%,transparent 6%),linear-gradient(135deg,#10163f,#4a1d6e)',1500,NY_END],
 'emoji:ny2027':['พลุปีใหม่ (LIMITED)','🎇',999,NY_END]};
+Object.assign(XI,{'color:ice':['ชื่อฟ้าน้ำแข็ง','ice',600],'color:fire':['ชื่อเปลวไฟ','fire',900],'color:sakura':['ชื่อซากุระ','sakura',900],'color:emerald':['ชื่อมรกต','emerald',1200],'color:galaxy':['ชื่อกาแล็กซี','galaxy',3500]});
+Object.keys(XI).filter(k=>k.startsWith('banner:')).forEach(k=>XI[k][1]+=';background-size:180% 180%;animation:xbg 3s ease-in-out infinite alternate');
+const PC={gold:'ชื่อสีทอง',silver:'ชื่อสีเงิน',rain:'ชื่อสายรุ้ง'};
+function nm(u){const p=pf(u),c=xOwn(u,p.xc)||(isP(u)&&PC[p.pc]?p.pc:'');return c?`<span class="nm nm-${c}">${esc(u.name)}</span>`:esc(u.name)}
 const xOwn=(u,k)=>XI[k]&&(u.own||[]).includes(k)?XI[k][1]:null;
 const END=Date.parse('2027-01-05T00:00:00+07:00'),live=()=>Date.now()<END;
 const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['🎈','วันเด็ก','6px dashed #2f9bff','#ffcf33'],['🎆','ปีใหม่','6px ridge #ffc400','#c471f5']];
@@ -175,15 +189,15 @@ function wear(i){const u=U();u.pf=pf(u);u.pf.ev=i;save();gacha()}
 const avatar=u=>{const p=pf(u),ev=live()&&(u.ev||[]).includes(p.ev)?EVT[p.ev]:null,k=FR[p.sk]&&(u.fr||[]).includes(p.sk)?FR[p.sk]:null;
   const [icon,bd,glow]=ev?[ev[0],ev[2],ev[3]]:k?[k[3],'6px '+(k[1]?'ridge ':'solid ')+k[2],k[1]?(k[1]===3?'#ffc400':k[2]):'']:isP(u)?['','6px ridge #ffc400','#ffc400']:['',PF.frame[p.frame],''];
   return `<span style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${xOwn(u,p.xe)||PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
-const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${xOwn(u,pf(u).xb)||PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${esc(u.name)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
+const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${xOwn(u,pf(u).xb)||PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${nm(u)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
 const hud=()=>{const u=U();return profile(u,`เลเวล ${lvText(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
   const y=scrollY;
-  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+xRow()+petRow()+btn('เสร็จแล้ว','menu()','p'));
+  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+pcRow()+xRow()+petRow()+btn('เสร็จแล้ว','menu()','p'));
   return y;
 }
-function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='e')u.pf.xe='';if(k==='banner')u.pf.xb='';if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
+function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='e')u.pf.xe='';if(k==='banner')u.pf.xb='';if(k==='color')u.pf.xc=u.pf.pc='';if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
 const POS=[[23,100,'#d6293e'],[77,100,'#22a060'],[18,225,'#7c5cff'],[82,225,'#2f7bff'],[23,365,'#e07000'],[77,365,'#c02b4b'],[50,430,'#0b7a4b']];
 const nav=()=>`<nav class="nav">${[['🏠','บ้าน','menu()'],['🎮','เล่น','start()'],['🏆','อันดับ','rank()'],['🎁','สุ่ม','box()'],['⭐','โปรไฟล์','editProfile()']].filter(x=>x).map(x=>`<button onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}</nav>`;
 function menu(){
@@ -329,7 +343,7 @@ function win(){quest('boss');U().won=1;const u=U(),st=u.hearts>=4?3:u.hearts>=2?
 const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+(v===Infinity?'∞':v)],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['🎆 ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
 function rank(mine=false,c=0){load();const [title,val,fmt]=CATS[c],u=me&&!isAd(U())&&!U().cheat?U():null;
   const all=Object.values(db.users).filter(x=>x.name.trim().toUpperCase()!==ADMIN.name&&!x.cheat&&!x.isAdmin).sort((a,b)=>val(b)-val(a)||b.best-a.best),list=all;
-  const tag=x=>`<b style="color:${PF.color[pf(x).color]}">${isP(x)?'👑 ':''}${esc(x.name)}</b>`;
+  const tag=x=>`<b style="color:${PF.color[pf(x).color]}">${isP(x)?'👑 ':''}${nm(x)}</b>`;
   const stand=k=>{const x=list[k];return `<div class="st">${x?`<div class="tag">${tag(x)}<br>${fmt(val(x))}</div>${avatar(x)}`:''}<div class="blk b${k}">${k+1}</div></div>`};
   show(`${db.strip?'<div class="c">⚠️ อันดับ 1 คนเก่าโดนริบรางวัลเพราะแฮ็ก อันดับ 2 เลื่อนขึ้นมาแทน</div>':''}<h2>🏆 กระดานคนเก่ง</h2>
   <div class="cats">${CATS.map((k,n)=>btn(k[0],`rank(false,${n})`,n===c?'':'w')).join('')}</div>
@@ -1110,15 +1124,15 @@ function exDone(){
   (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
 }
 
-function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>!x[3]||Date.now()<x[3]).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${(u.own||[]).includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>!x[3]||Date.now()<x[3]).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${(u.own||[]).includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
 async function buyX(k){
   await walletSync();
   const {error}=await sb.rpc('buy_item',{item_key:k});
   if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีชิ้นนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
   await walletSync();await syncOwned();save();storeScreen(`ซื้อ ${XI[k][0]} แล้ว ✅`);
 }
-function xRow(){const u=U(),p=pf(u),l=(u.own||[]).filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k?'gold':'w')).join('')}</div></div>`:''}
-function setX(k){const u=U(),y=scrollY;u.pf=pf(u);u.pf[k[0]==='e'?'xe':'xb']=k;save();editProfile();scrollTo(0,y)}
+function xRow(){const u=U(),p=pf(u),l=(u.own||[]).filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k||p.xc===k?'gold':'w')).join('')}</div></div>`:''}
+function setX(k){const u=U(),y=scrollY;u.pf=pf(u);u.pf[{e:'xe',b:'xb',c:'xc'}[k[0]]]=k;if(k[0]==='c')u.pf.pc='';save();editProfile();scrollTo(0,y)}
 
 const lvCoins=(a,b)=>(b-a)*20+(Math.floor(b/10)-Math.floor(a/10))*100;
 function lvBtn(){const u=U();if(isAd(u))return '';const a=u.lvr||1,b=lv(u);return b>a?btn(`🎁 รับรางวัลเลเวล (${lvCoins(a,b)} 🪙)`,'claimLv()','gold'):''}
@@ -1144,6 +1158,9 @@ async function claimWeek(i){
   if(ok){wq(U()).got[i]=1;save();party(30)}
   wkBusy=false;weekScreen(ok?`ได้รับ ${c} 🪙 🎉`:'รับไม่สำเร็จ ลองใหม่');
 }
+
+function pcRow(){const u=U(),p=pf(u);return `<div class="c"><b>👑 สีชื่อพรีเมี่ยม</b>${isP(u)?`<div class="grid">${Object.entries(PC).map(([k,n])=>btn(n,`setPc('${k}')`,!p.xc&&p.pc===k?'gold':'w')).join('')}</div>`:'<p>🔒 เฉพาะพรีเมี่ยม</p>'}</div>`}
+function setPc(k){const u=U(),y=scrollY;if(!isP(u))return;u.pf=pf(u);u.pf.pc=k;u.pf.xc='';save();editProfile();scrollTo(0,y)}
 </script>
 </body>
 </html>
