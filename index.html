@@ -149,9 +149,12 @@ frame:['4px solid var(--ink)','5px solid #ffc400','5px dashed #f0475b','6px doub
 color:['var(--ink)','#e8344b','#2f7bff','#159a55','#9b4dff','#e07000','#e0399a']};
 const pf=u=>Object.assign({e:0,banner:0,frame:0,color:0,ev:-1,sk:''},u.pf);
 const isP=u=>u.prem>Date.now(),saleOn=()=>db.sale>Date.now();
-const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤'],crystal:['กรอบคริสตัล',2,'#38e1d6','💎'],phoenix:['กรอบฟีนิกซ์',2,'#ff7b00','🐦‍🔥'],rainbow:['กรอบสายรุ้ง',2,'#ff4fd8','🌈'],veteran:['กรอบนักสู้',2,'#00c853','🏅']};
+const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤'],crystal:['กรอบคริสตัล',2,'#38e1d6','💎'],phoenix:['กรอบฟีนิกซ์',2,'#ff7b00','🐦‍🔥'],rainbow:['กรอบสายรุ้ง',2,'#ff4fd8','🌈'],veteran:['กรอบนักสู้',2,'#00c853','🏅'],ny2027:['กรอบปีใหม่ 2027 (LIMITED)',2,'#ff2d55','🎆']};
+const NY_END=Date.parse('2027-01-16T00:00:00+07:00');
 const XI={'banner:sunset':['แบนเนอร์อาทิตย์ตก','linear-gradient(120deg,#ff7e5f,#feb47b)',1000],'banner:aurora':['แบนเนอร์แสงเหนือ','linear-gradient(120deg,#0f2027,#2bc0a4,#7c5cff)',1800],'banner:rainbow':['แบนเนอร์สายรุ้ง','linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#47c5ff,#b16cff)',3000],
-'emoji:seal':['แมวน้ำ','🦭',800],'emoji:alien':['เอเลี่ยน','👽',1500],'emoji:king':['ราชาสิงโต','🦁',2500]};
+'emoji:seal':['แมวน้ำ','🦭',800],'emoji:alien':['เอเลี่ยน','👽',1500],'emoji:king':['ราชาสิงโต','🦁',2500],
+'banner:ny2027':['แบนเนอร์พลุปีใหม่ (LIMITED)','radial-gradient(circle at 20% 30%,#ffd60a 0 6%,transparent 7%),radial-gradient(circle at 75% 60%,#ff2d95 0 7%,transparent 8%),radial-gradient(circle at 55% 20%,#3ee8ff 0 5%,transparent 6%),linear-gradient(135deg,#10163f,#4a1d6e)',1500,NY_END],
+'emoji:ny2027':['พลุปีใหม่ (LIMITED)','🎇',999,NY_END]};
 const xOwn=(u,k)=>XI[k]&&(u.own||[]).includes(k)?XI[k][1]:null;
 const END=Date.parse('2027-01-05T00:00:00+07:00'),live=()=>Date.now()<END;
 const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['🎈','วันเด็ก','6px dashed #2f9bff','#ffcf33'],['🎆','ปีใหม่','6px ridge #ffc400','#c471f5']];
@@ -673,6 +676,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
 
 const SHOP=[['blue',80],['green',80],['pink',80],['fire',240],['ice',240],['bolt',240],['dragon',500],['galaxy',500],['crystal',1500],['phoenix',2500],['rainbow',4000]];
+if(Date.now()<NY_END)SHOP.push(['ny2027',2027]);
 function storeScreen(note=''){
   const u=U();
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
@@ -1106,7 +1110,7 @@ function exDone(){
   (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
 }
 
-function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${(u.own||[]).includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>!x[3]||Date.now()<x[3]).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${(u.own||[]).includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
 async function buyX(k){
   await walletSync();
   const {error}=await sb.rpc('buy_item',{item_key:k});
