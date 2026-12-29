@@ -149,7 +149,10 @@ frame:['4px solid var(--ink)','5px solid #ffc400','5px dashed #f0475b','6px doub
 color:['var(--ink)','#e8344b','#2f7bff','#159a55','#9b4dff','#e07000','#e0399a']};
 const pf=u=>Object.assign({e:0,banner:0,frame:0,color:0,ev:-1,sk:''},u.pf);
 const isP=u=>u.prem>Date.now(),saleOn=()=>db.sale>Date.now();
-const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤']};
+const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤'],crystal:['กรอบคริสตัล',2,'#38e1d6','💎'],phoenix:['กรอบฟีนิกซ์',2,'#ff7b00','🐦‍🔥'],rainbow:['กรอบสายรุ้ง',2,'#ff4fd8','🌈']};
+const XI={'banner:sunset':['แบนเนอร์อาทิตย์ตก','linear-gradient(120deg,#ff7e5f,#feb47b)',1000],'banner:aurora':['แบนเนอร์แสงเหนือ','linear-gradient(120deg,#0f2027,#2bc0a4,#7c5cff)',1800],'banner:rainbow':['แบนเนอร์สายรุ้ง','linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#47c5ff,#b16cff)',3000],
+'emoji:seal':['แมวน้ำ','🦭',800],'emoji:alien':['เอเลี่ยน','👽',1500],'emoji:king':['ราชาสิงโต','🦁',2500]};
+const xOwn=(u,k)=>XI[k]&&(u.own||[]).includes(k)?XI[k][1]:null;
 const END=Date.parse('2027-01-05T00:00:00+07:00'),live=()=>Date.now()<END;
 const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['🎈','วันเด็ก','6px dashed #2f9bff','#ffcf33'],['🎆','ปีใหม่','6px ridge #ffc400','#c471f5']];
 function gacha(note=''){
@@ -168,16 +171,16 @@ function roll(){
 function wear(i){const u=U();u.pf=pf(u);u.pf.ev=i;save();gacha()}
 const avatar=u=>{const p=pf(u),ev=live()&&(u.ev||[]).includes(p.ev)?EVT[p.ev]:null,k=FR[p.sk]&&(u.fr||[]).includes(p.sk)?FR[p.sk]:null;
   const [icon,bd,glow]=ev?[ev[0],ev[2],ev[3]]:k?[k[3],'6px '+(k[1]?'ridge ':'solid ')+k[2],k[1]?(k[1]===3?'#ffc400':k[2]):'']:isP(u)?['','6px ridge #ffc400','#ffc400']:['',PF.frame[p.frame],''];
-  return `<span style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
-const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${esc(u.name)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
+  return `<span style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${xOwn(u,p.xe)||PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
+const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${xOwn(u,pf(u).xb)||PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${esc(u.name)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
 const hud=()=>{const u=U();return profile(u,`เลเวล ${lvText(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
   const y=scrollY;
-  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+petRow()+btn('เสร็จแล้ว','menu()','p'));
+  show(profile(u,'ตัวอย่างโปรไฟล์')+row('อิโมจิ','e',v=>['font-size:30px',v])+row('แบนเนอร์','banner',v=>['background:'+v,PF.banner.indexOf(v)>5&&!isP(u)?'🔒👑':'&nbsp;'])+row('กรอบโปรไฟล์','frame',v=>['border:'+v,'&nbsp;'])+row('สีชื่อ','color',v=>['color:'+v,'ชื่อ'])+frameRow()+xRow()+petRow()+btn('เสร็จแล้ว','menu()','p'));
   return y;
 }
-function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
+function setPf(k,i){const u=U(),y=scrollY;if(k==='banner'&&i>5&&!isP(u))return;u.pf=pf(u);u.pf[k]=i;if(k==='e')u.pf.xe='';if(k==='banner')u.pf.xb='';if(k==='frame'){u.pf.ev=-1;u.pf.sk=''}save();editProfile();scrollTo(0,y)}
 const POS=[[23,100,'#d6293e'],[77,100,'#22a060'],[18,225,'#7c5cff'],[82,225,'#2f7bff'],[23,365,'#e07000'],[77,365,'#c02b4b'],[50,430,'#0b7a4b']];
 const nav=()=>`<nav class="nav">${[['🏠','บ้าน','menu()'],['🎮','เล่น','start()'],['🏆','อันดับ','rank()'],['🎁','สุ่ม','box()'],['⭐','โปรไฟล์','editProfile()']].filter(x=>x).map(x=>`<button onclick="${x[2]}"><b>${x[0]}</b>${x[1]}</button>`).join('')}</nav>`;
 function menu(){
@@ -192,7 +195,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('📚 ด่านเสริม','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -305,7 +308,7 @@ function answer(ok){
     if(combo%5===0&&u.hearts<5){u.hearts++;bonus+=' +1 ❤️'}
   }else{combo=0;u.hearts--;$('#card').classList.add('boom')}
   if(f){boss.n++;u.boss=boss}
-  say(((ok?YES:NO)[q.s]||(ok?'ถูกต้อง!':'ยังไม่ถูก'))+(ok?bonus:' -1 ❤️'+(inOnet&&ex!==null?' · คำตอบคือ '+q.a:'')));save();
+  if(!ok&&inOnet&&ex!==null)u.exw++;say(((ok?YES:NO)[q.s]||(ok?'ถูกต้อง!':'ยังไม่ถูก'))+(ok?bonus:' -1 ❤️'+(inOnet&&ex!==null?' · คำตอบคือ '+q.a:'')));save();
   const who=me;
   setTimeout(()=>{
     if(me!==who||!$('#card'))return;
@@ -545,11 +548,12 @@ async function push(){
   const s=(cur&&cur.data)||{},l=clean(u);
   l.ban=s.ban;l.decided=s.decided;l.inbox=s.inbox||[];
   l.prem=Math.max(l.prem||0,s.prem||0);
+  l.fr=[...new Set([...(l.fr||[]),...(s.fr||[])])];
   if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
   const claimed=u.claimed||[];let add=0;
   for(const g of l.inbox)if(!claimed.includes(g.id)){add+=g.amt;claimed.push(g.id)}
   l.coins=(u.coins||0)+add;l.claimed=claimed.slice(-100);
-  Object.assign(u,{coins:l.coins,claimed:l.claimed,prem:l.prem,ban:l.ban});if(!l.req)delete u.req;
+  Object.assign(u,{coins:l.coins,claimed:l.claimed,prem:l.prem,ban:l.ban,fr:l.fr});if(!l.req)delete u.req;
   const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:null,data:l});if(error)warn();
 }
 async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data,is_admin,coins').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room,isAdmin:r.is_admin,coins:r.coins,synced:r.coins};localSave();return data}
@@ -580,7 +584,7 @@ rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
 let isAdm=false;
 async function checkAdm(){const {data}=await sb.from('admins').select('id').eq('id',myId);isAdm=!!(data&&data.length);window._adm=isAdm}
 const isPremR=r=>(r.data.prem||0)>Date.now(),banOnR=r=>!!(r.data.ban&&r.data.ban.until>Date.now());
-async function editPlayer(id,fn){const {data,error}=await sb.from('players').select('data').eq('id',id).single();if(error)return false;const d=fn(data.data||{});const {error:e2}=await sb.from('players').update({data:d}).eq('id',id);return !e2}
+async function editPlayer(id,fn){const {data,error}=await sb.from('players').select('data').eq('id',id).single();if(error)return false;const d=fn(data.data||{});const {data:done,error:e2}=await sb.from('players').update({data:d}).eq('id',id).select('id');return !e2&&!!(done&&done.length)}
 async function oDecide(id,ok){const r=await editPlayer(id,s=>{if(!s.req)return s;const at=s.req.at,{req,...rest}=s;rest.decided={at};if(ok){rest.prem=Math.max(Date.now(),rest.prem||0)+30*864e5;if(req.sale)rest.fr=[...new Set([...(rest.fr||[]),'black'])]}else{rest.inbox=[...(rest.inbox||[]).slice(-29),{id:'r'+at,amt:req.coins||0}]}return rest});admin(r?(ok?'อนุมัติแล้ว ✅':'ปฏิเสธแล้ว (คืนเหรียญให้แล้ว)'):'ไม่สำเร็จ ลองใหม่')}
 async function oBan(id,days,why){const r=await editPlayer(id,s=>({...s,ban:{days,why,until:Date.now()+days*864e5}}));admin(r?'แบนแล้ว ⛔':'ไม่สำเร็จ')}
 async function oUnban(id){const r=await editPlayer(id,s=>{const {ban,...x}=s;return x});admin(r?'ปลดแบนแล้ว':'ไม่สำเร็จ')}
@@ -667,7 +671,7 @@ SO.push(...bank(`วันพ่อแห่งชาติตรงกับว
 ประเทศใดอยู่ในทวีปอเมริกาเหนือ?|แคนาดา|อียิปต์|ฟิลิปปินส์|อินเดีย
 เมืองหลวงของอินโดนีเซียคือ?|จาการ์ตา|บันดุง|สุราบายา|มะนิลา`));
 
-const SHOP=[['blue',80],['green',80],['pink',80],['fire',240],['ice',240],['bolt',240],['dragon',500],['galaxy',500]];
+const SHOP=[['blue',80],['green',80],['pink',80],['fire',240],['ice',240],['bolt',240],['dragon',500],['galaxy',500],['crystal',1500],['phoenix',2500],['rainbow',4000]];
 function storeScreen(note=''){
   const u=U();
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><p>ซื้อด้วยเหรียญในเกม · ไปใส่กรอบได้ที่หน้าโปรไฟล์ 👤</p>${SHOP.map(([k,p])=>{const own=(u.fr||[]).includes(k);return `<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`}).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
@@ -881,6 +885,7 @@ async function syncOwned(){
   if(!data)return;
   const got=data.map(r=>r.item.replace('frame:','')).filter(k=>FR[k]);
   u.fr=[...new Set([...(u.fr||[]),...got])];
+  u.own=data.map(r=>r.item).filter(k=>XI[k]);
 }
 const _push1=push;
 push=async function(){
@@ -977,7 +982,7 @@ storeScreen=function(note=''){
   const u=U(),own=u.fr||[],pets=u.pets||[];
   const fr=SHOP.filter(x=>FR[x[0]]).map(([k,p])=>`<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`).join('');
   const pt=Object.entries(PETS).map(([k,v])=>`<div class="c" style="padding:6px 8px"><b>${v.e} ${v.n}</b> · ${v.price} 🪙<br><small>บัฟ: ${v.buff}</small><div class="grid">${pets.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyPet('${k}')`,'gold')}</div></div>`).join('');
-  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><h3>🖼️ กรอบ</h3>${fr}<h3>🐾 สัตว์เลี้ยง</h3>${pt}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><h3>🖼️ กรอบ</h3>${fr}<h3>🐾 สัตว์เลี้ยง</h3>${pt}${xShop()}${btn('กลับหมู่บ้าน','menu()','w')}`);
 };
 async function buyPet(k){
   if(!PETS[k])return storeScreen('ไม่พบสินค้า');
@@ -1039,15 +1044,76 @@ const EX=[
 let exBag=[];
 function goRp(i){const u=U();if(u.hearts<=0)return over();rp=i;ex=null;inOnet=true;u.exd=0;save();next();checkBoss()}
 function exPick(){if(!exBag.length)exBag=mix(EX[ex].q);return exBag.pop()}
-function exScreen(note=''){
-  show(`${hud()}<h2>📚 ด่านเสริม</h2><p>ตอบถูก 5 ข้อเพื่อผ่าน ครั้งแรกของแต่ละวันได้ 10 🪙 รอบต่อไปได้ 5 🪙</p><div class="msg">${note}</div>${EX.map((e,i)=>btn(`${qd(U())['ex'+i]?'✅ ':''}${e.n}`,`goEx(${i})`,'p')).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+const SUBJ=[['🔬 วิทย์'],['➗ คณิต'],['📚 ไทย'],['🔤 อังกฤษ'],['🗺️ สังคม'],['🧩 ทั่วไป']];
+EX.forEach((e,i)=>{e.s=5;e.ic=e.n.split(' ')[0];e.n=e.n.slice(e.n.indexOf(' ')+1)});
+const ch=(s,ic,n,t)=>EX.push({s,ic,n,q:bank(t)});
+ch(0,'🌱','พืชและสัตว์',`ส่วนใดของพืชดูดน้ำ?|ราก|ใบ|ดอก|ผล
+สัตว์ใดเลี้ยงลูกด้วยนม?|โลมา|ฉลาม|กบ|จระเข้
+แมลงมีกี่ขา?|6|4|8|10
+ลูกอ๊อดจะเติบโตเป็นอะไร?|กบ|ปลา|จิ้งจก|เต่า
+ส่วนใดของดอกสร้างละอองเรณู?|เกสรเพศผู้|กลีบดอก|กลีบเลี้ยง|ก้านดอก`);
+ch(0,'🧪','สารและพลังงาน',`น้ำแข็งเป็นสถานะใด?|ของแข็ง|ของเหลว|แก๊ส|พลาสมา
+วัสดุใดนำไฟฟ้าได้ดี?|ทองแดง|ยาง|ไม้แห้ง|พลาสติก
+การแยกทรายออกจากน้ำควรใช้วิธีใด?|การกรอง|การระเหิด|การใช้แม่เหล็ก|การร่อน
+แม่เหล็กดูดสิ่งใด?|ตะปูเหล็ก|ยางลบ|แก้ว|กระดาษ
+เสียงเดินทางผ่านที่ใดไม่ได้?|สุญญากาศ|อากาศ|น้ำ|เหล็ก`);
+ch(0,'🪐','โลกและอวกาศ',`ดาวเคราะห์ใดอยู่ใกล้ดวงอาทิตย์ที่สุด?|ดาวพุธ|ดาวศุกร์|โลก|ดาวอังคาร
+ดวงอาทิตย์เป็นอะไร?|ดาวฤกษ์|ดาวเคราะห์|ดาวบริวาร|ดาวหาง
+โลกหมุนรอบตัวเองหนึ่งรอบใช้เวลาประมาณ?|1 วัน|1 สัปดาห์|1 เดือน|1 ปี
+ดาวบริวารของโลกคือ?|ดวงจันทร์|ดาวศุกร์|ดวงอาทิตย์|ดาวเหนือ
+ดาวเคราะห์ใดใหญ่ที่สุด?|ดาวพฤหัสบดี|ดาวเสาร์|โลก|ดาวเนปจูน`);
+ch(2,'🔤','ชนิดของคำ',`ข้อใดเป็นคำนาม?|โรงเรียน|วิ่ง|สวย|และ
+ข้อใดเป็นคำกริยา?|กระโดด|โต๊ะ|สูง|ของ
+ข้อใดเป็นคำสรรพนาม?|ฉัน|บ้าน|กิน|เร็ว
+ข้อใดเป็นคำอุทาน?|โอ๊ย|เพราะ|ใน|เดิน
+ข้อใดเป็นคำบุพบท?|บน|แมว|นอน|ดี`);
+ch(2,'💬','สำนวนไทย',`"น้ำขึ้นให้รีบตัก" หมายถึง?|มีโอกาสให้รีบทำ|ให้ประหยัดน้ำ|ระวังน้ำท่วม|ทำช้าๆ
+"ขี่ช้างจับตั๊กแตน" หมายถึง?|ลงทุนมากได้ผลน้อย|เดินทางไกล|จับแมลงเก่ง|ทำงานเร็ว
+"วัวหายล้อมคอก" หมายถึง?|แก้ไขหลังเกิดเรื่องแล้ว|เลี้ยงสัตว์ดี|ป้องกันไว้ก่อน|สร้างบ้านใหม่
+"กบในกะลาครอบ" หมายถึง?|คนที่รู้น้อยแต่คิดว่ารู้มาก|คนว่ายน้ำเก่ง|คนขี้อาย|คนชอบเที่ยว
+"ตำน้ำพริกละลายแม่น้ำ" หมายถึง?|ลงทุนไปโดยได้ผลไม่คุ้ม|ทำอาหารเก่ง|ช่วยเหลือกัน|รักธรรมชาติ`);
+ch(3,'🐘','Animals',`"ช้าง" ภาษาอังกฤษคือ?|elephant|giraffe|tiger|monkey
+"กระต่าย" ภาษาอังกฤษคือ?|rabbit|rat|duck|horse
+A baby dog is called a ___.|puppy|kitten|calf|cub
+Which animal can fly?|bird|dog|fish|cow
+"เสือ" ภาษาอังกฤษคือ?|tiger|lion|bear|wolf`);
+ch(3,'✏️','Grammar',`She ___ a student.|is|are|am|be
+They ___ football every day.|play|plays|playing|is play
+I ___ TV yesterday.|watched|watch|watches|watching
+This is ___ apple.|an|a|two|many
+He is ___ than me.|taller|tall|tallest|more tall`);
+ch(4,'🇹🇭','ประเทศไทย',`เมืองหลวงของไทยคือ?|กรุงเทพมหานคร|เชียงใหม่|ภูเก็ต|ขอนแก่น
+ประเทศไทยมีกี่จังหวัด (ไม่นับกรุงเทพฯ)?|76|67|80|72
+ธงชาติไทยมีกี่สี?|3|2|4|5
+ภาคใดของไทยติดทะเลสองด้าน?|ภาคใต้|ภาคเหนือ|ภาคอีสาน|ภาคกลาง
+วันชาติไทยตรงกับวันใด?|5 ธันวาคม|13 เมษายน|12 สิงหาคม|1 มกราคม`);
+ch(4,'🌏','อาเซียนและโลก',`ประเทศใดอยู่ในอาเซียน?|เวียดนาม|ญี่ปุ่น|อินเดีย|จีน
+เมืองหลวงของลาวคือ?|เวียงจันทน์|พนมเปญ|ฮานอย|ย่างกุ้ง
+ทวีปที่ใหญ่ที่สุดคือ?|เอเชีย|แอฟริกา|ยุโรป|ออสเตรเลีย
+มหาสมุทรที่ใหญ่ที่สุดคือ?|แปซิฟิก|แอตแลนติก|อินเดีย|อาร์กติก
+ประเทศไทยอยู่ทวีปใด?|เอเชีย|ยุโรป|แอฟริกา|อเมริกาใต้`);
+[['➕','บวกและลบ',(a,b,i)=>i%2?[`${a+b} - ${b} = ?`,a]:[`${a} + ${b} = ?`,a+b]],['✖️','การคูณ',(a,b)=>[`${a} × ${b} = ?`,a*b]],['➗','การหาร',(a,b)=>[`${a*b} ÷ ${b} = ?`,a]]].forEach(([ic,n,f])=>EX.push({s:1,ic,n,gen:()=>Array.from({length:10},(_,i)=>{const [t,a]=f(2+Math.random()*11|0,2+Math.random()*11|0,i);return[t,''+a,''+(a+1),''+(a+2),''+(a+10)]})}));
+let tab=0;
+function exScreen(note='',t=tab){
+  tab=t;const list=EX.map((e,i)=>[e,i]).filter(([e])=>e.s===t),u=U();
+  show(`${hud()}<h2>📖 เลือกวิชาและบท</h2><p>ตอบถูก 5 ข้อเพื่อผ่านบท</p><div class="msg">${note}</div><div class="grid">${SUBJ.map(([n],k)=>btn(n,`exScreen('',${k})`,k===t?'gold':'w')).join('')}</div>${list.map(([e,i],k)=>`<div style="text-align:center;transform:translateX(${k%2?18:-18}%)"><button class="${qd(u)['ex'+i]?'gold':'p'}" style="width:92px;height:92px;border-radius:50%;font-size:40px;padding:0" onclick="goEx(${i})">${e.ic}</button><div><b>บทที่ ${k+1} ${e.n}</b><br>${'★'.repeat(u.chs?.[i]||0)}${'☆'.repeat(3-(u.chs?.[i]||0))}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
-function goEx(i){const u=U();if(u.hearts<=0)return over();ex=i;rp=null;inOnet=true;exBag=[];u.exd=0;save();next()}
+function goEx(i){const u=U();if(u.hearts<=0)return over();ex=i;rp=null;inOnet=true;if(EX[i].gen)EX[i].q=EX[i].gen();exBag=[];u.exd=0;u.exw=0;save();next()}
 function exDone(){
   const u=U(),x=qd(u),k='ex'+ex,first=!x[k];inOnet=false;
   x[k]=1;u.coins=(u.coins||0)+(first?10:5);
-  save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
+  (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
 }
+
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${(u.own||[]).includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+async function buyX(k){
+  await walletSync();
+  const {error}=await sb.rpc('buy_item',{item_key:k});
+  if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีชิ้นนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
+  await walletSync();await syncOwned();save();storeScreen(`ซื้อ ${XI[k][0]} แล้ว ✅`);
+}
+function xRow(){const u=U(),p=pf(u),l=(u.own||[]).filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k?'gold':'w')).join('')}</div></div>`:''}
+function setX(k){const u=U(),y=scrollY;u.pf=pf(u);u.pf[k[0]==='e'?'xe':'xb']=k;save();editProfile();scrollTo(0,y)}
 </script>
 </body>
 </html>
