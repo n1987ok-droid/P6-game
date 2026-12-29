@@ -170,7 +170,7 @@ const avatar=u=>{const p=pf(u),ev=live()&&(u.ev||[]).includes(p.ev)?EVT[p.ev]:nu
   const [icon,bd,glow]=ev?[ev[0],ev[2],ev[3]]:k?[k[3],'6px '+(k[1]?'ridge ':'solid ')+k[2],k[1]?(k[1]===3?'#ffc400':k[2]):'']:isP(u)?['','6px ridge #ffc400','#ffc400']:['',PF.frame[p.frame],''];
   return `<span style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
 const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${esc(u.name)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
-const hud=()=>{const u=U();return profile(u,`เลเวล ${lv(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
+const hud=()=>{const u=U();return profile(u,`เลเวล ${lvText(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
   const y=scrollY;
@@ -183,12 +183,12 @@ const nav=()=>`<nav class="nav">${[['🏠','บ้าน','menu()'],['🎮','เ
 function menu(){
   const u=U();if(u.ban&&u.ban.why.startsWith('ค้างค่า')){delete u.ban;delete u.block}if(u.locked){home();return show(`<div class="big">🔒</div><h2>บัญชีนี้ถูกล็อกชั่วคราว รอแอดมินปลดล็อก</h2>${btn('กลับหน้าแรก','home()','w')}`)}if(banned(u))return banScreen();if(!u.read&&!isAd(u))return rules();if(u.hearts<=0)return over();if(me!==ADMIN.name)db.last=me;quest('login');mailbox(U());save();setTimeout(popNews,300);
   const xp=u.xp??u.best;
-  show(`<div class="top"><span>⭐ Lv. ${lv(u)}</span><progress max="100" value="${lv(u)===100?100:xp%100}"></progress><span>🪙 ${coin(u)}</span><button aria-label="ประกาศ" onclick="bell()" style="width:auto;min-height:44px;margin:0;padding:2px 8px;white-space:nowrap">🔔${unread(u)?`<b style="background:var(--r);color:#fff;border-radius:12px;padding:0 6px;margin-left:2px">${unread(u)}</b>`:''}</button></div>
+  show(`<div class="top"><span>⭐ Lv. ${lvText(u)}</span><progress max="100" value="${lvText(u)==='∞'?100:(xp%50)*2}"></progress><span>🪙 ${coin(u)}</span><button aria-label="ประกาศ" onclick="bell()" style="width:auto;min-height:44px;margin:0;padding:2px 8px;white-space:nowrap">🔔${unread(u)?`<b style="background:var(--r);color:#fff;border-radius:12px;padding:0 6px;margin-left:2px">${unread(u)}</b>`:''}</button></div>
   <div class="c" style="background:linear-gradient(90deg,#ffd84d,#ff6fae,#7c5cff);color:#24305e;font-weight:600;text-align:center">🎆 สวัสดีปีใหม่ 2027 🎊</div><div class="map">${[['🎆',4,60],['🎇',88,55],['🎉',90,290],['🎊',4,285],['🥳',36,150],['✨',60,150],['🎈',46,385]].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
   <button style="left:50%;top:205px;--k:#24305e" onclick="go(U().stage)"><b style="font-size:76px">🏫</b><small>Taladbangbo game</small></button>
   ${STAGES.map((n,i)=>{const [e,...t]=n.split(' ');return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}px;--k:${POS[i][2]}" onclick="go(${i})"><b>${e}</b><small>${i===6?(u.won&&lv(u)>=10?'🔴 ':'🔒 '):i<u.stage?'✅ ':i>u.stage?'🔒 ':'🔴 '}${t.join(' ')}</small></button>`}).join('')}
   <div id="hero">${PF.e[pf(u).e]}<small>${esc(u.name)}</small></div></div>
-  <div id="msg" class="msg">แตะอาคารที่มี 🔴 เพื่อเริ่มด่าน · ${'❤️'.repeat(u.hearts)}</div>
+  <div id="msg" class="msg">🔴 ด่านต่อไป · ✅ เล่นซ้ำเก็บเหรียญ · ${'❤️'.repeat(u.hearts)}</div>
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
@@ -197,13 +197,13 @@ function menu(){
 let walking=false;
 function go(i){if(i===6)return goOnet();
   const u=U(),h=$('#hero');
-  if(i!==u.stage)return say(i<u.stage?'ด่านนี้ผ่านแล้ว ✅':'ยังล็อกอยู่ ผ่านด่านก่อนหน้าก่อนนะ 🔒');
+  if(i<u.stage)return goRp(i);if(i>u.stage)return say('ยังล็อกอยู่ ผ่านด่านก่อนหน้าก่อนนะ 🔒');
   if(lv(u)<REQ[i]&&!isAd(u))return say(`🔒 ต้องถึงเลเวล ${REQ[i]} ก่อน`);if(walking)return;walking=true;
   h.style.left=POS[i][0]+'%';h.style.top=POS[i][1]+30+'px';
   setTimeout(()=>{walking=false;if(h.isConnected)start()},650);
 }
 function restart(){Object.assign(U(),{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();menu()}
-function start(){inOnet=false;const b=U().boss;if(U().stage===5)boss=b&&b.n<10?b:{n:0,ok:0};next();checkBoss()}
+function start(){inOnet=false;rp=null;const b=U().boss;if(U().stage===5)boss=b&&b.n<10?b:{n:0,ok:0};next();checkBoss()}
 
 const bank=t=>t.trim().split('\n').map(l=>l.split('|'));
 const SCI=bank(`
@@ -273,8 +273,8 @@ function quiz(x){
 }
 function next(){
   const u=U(),f=!inOnet&&u.stage===5;picked=[];lock=false;t0=Date.now();
-  q=make(inOnet?6:f?rand([0,1,2,3,4]):u.stage);
-  show(hud()+`<b>${inOnet?(ex===null?STAGES[6]:EX[ex].n):STAGES[u.stage]} ${f?`ข้อ ${boss.n+1}/10 · ถูก ${boss.ok}`:inOnet?(ex===null?`ถูกแล้ว ${u.done}/10`:`ถูกแล้ว ${u.exd}/5`):`ถูกแล้ว ${u.done}/3`}</b>`+(f?`<div>🐲 พลังบอส</div><progress max="7" value="${Math.max(0,7-boss.ok)}"></progress>`:'')+(combo>1?`<div class="msg">🔥 คอมโบ x${combo}</div>`:'')+quiz(q)+btn('กลับเมนู','menu()','w'));document.body.classList.toggle('lab',q.s===0);
+  q=make(inOnet?(rp===null?6:rp===5?rand([0,1,2,3,4]):rp):f?rand([0,1,2,3,4]):u.stage);
+  show(hud()+`<b>${inOnet?(rp!==null?STAGES[rp]:ex===null?STAGES[6]:EX[ex].n):STAGES[u.stage]} ${f?`ข้อ ${boss.n+1}/10 · ถูก ${boss.ok}`:inOnet&&rp!==null?`เล่นซ้ำ ถูกแล้ว ${u.exd}/3`:inOnet?(ex===null?`ถูกแล้ว ${u.done}/10`:`ถูกแล้ว ${u.exd}/5`):`ถูกแล้ว ${u.done}/3`}</b>`+(f?`<div>🐲 พลังบอส</div><progress max="7" value="${Math.max(0,7-boss.ok)}"></progress>`:'')+(combo>1?`<div class="msg">🔥 คอมโบ x${combo}</div>`:'')+quiz(q)+btn('กลับเมนู','menu()','w'));document.body.classList.toggle('lab',q.s===0);
 }
 function potion(el,c){
   if(lock||picked.includes(c))return;
@@ -283,7 +283,8 @@ function potion(el,c){
 }
 const YES=['ทดลองสำเร็จ!','ร้านรุ่ง!','ผีหายไปแล้ว!','ประตูเปิด!','ได้ชิ้นส่วนแผนที่!'],NO=['น้ำยาระเบิด! 💥','ร้านเจ๊ง! 💸','ผีไล่แล้ว! 👻','ประตูปิด! 🚪','หลงทาง! 🧭'];
 const isAd=u=>u.name===ADMIN.name||(!!window._adm&&!!u&&u.name===me);
-const lv=u=>isAd(u)?100:Math.min(100,1+((u.xp??u.best)/100|0));
+const lv=u=>isAd(u)?Infinity:1+Math.floor((u.xp??u.best??0)/50);
+const lvText=u=>isAd(u)||u.isAdmin||u.name==='ผมไม่หล่อ'?'∞':lv(u);
 const coin=u=>isAd(u)?'∞':u.coins||0;
 function addScore(n){const u=U();u.xp=(u.xp??u.best)+n;u.score+=n;u.best=Math.max(u.best,u.score)}
 function gift(){
@@ -298,7 +299,7 @@ function answer(ok){
   let bonus='';
   if(ok){
     combo++;u.right=(u.right||0)+1;u.coins=(u.coins||0)+1;u.mc=Math.max(u.mc||0,combo);const fast=Date.now()-t0<5000?5:0,extra=Math.min(combo-1,4)*5;
-    const before=lv(u);addScore(20+fast+extra);f?boss.ok++:inOnet&&ex!==null?u.exd++:u.done++;party();
+    const before=lv(u);addScore(20+fast+extra);f?boss.ok++:inOnet&&(ex!==null||rp!==null)?u.exd++:u.done++;party();
     bonus=` +1 🪙 +${20+fast+extra}${fast?' ⚡ไวมาก':''}${combo>1?' 🔥x'+combo:''}`;
     quest('right');if(lv(u)>before)bonus+=' 🆙 เลเวลอัป!';
     if(combo%5===0&&u.hearts<5){u.hearts++;bonus+=' +1 ❤️'}
@@ -309,6 +310,7 @@ function answer(ok){
   setTimeout(()=>{
     if(me!==who||!$('#card'))return;
     if(u.hearts<=0)return over();
+    if(inOnet&&rp!==null){if(u.exd<3)return next();inOnet=false;rp=null;u.coins=(u.coins||0)+5;save();party(30);menu();return say('เล่นซ้ำผ่านแล้ว 🎉 +5 🪙')}
     if(inOnet&&ex!==null){if(u.exd>=5)return exDone();return next()}
     if(inOnet){if(u.done>=10){inOnet=false;u.done=0;save();party(40);return menu()}return next()}
     if(f&&boss.n===10)return boss.ok>=7?win():over('ตอบถูกไม่ถึง 7 ข้อ');
@@ -316,9 +318,9 @@ function answer(ok){
     next();
   },!ok&&inOnet&&ex!==null?2600:1100);
 }
-function over(why='หัวใจหมดแล้ว'){inOnet=false;const s=U().score;Object.assign(U(),{boss:null,hearts:5});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เล่นต่อ','menu()','p')}`)}
+function over(why='หัวใจหมดแล้ว'){inOnet=false;rp=null;const s=U().score;Object.assign(U(),{boss:null,hearts:5});save();show(`<div class="big">💀</div><h1>Game Over</h1><p>${why}<br>ได้ ${s} คะแนน</p>${btn('เล่นต่อ','menu()','p')}`)}
 function win(){quest('boss');U().won=1;const u=U(),st=u.hearts>=4?3:u.hearts>=2?2:1,s=u.score;u.stars+=st;Object.assign(u,{boss:null,score:0,level:1,hearts:5,stage:0,done:0});save();show(`<div class="big">🎉</div><h1>YOU WIN!</h1><div class="c">คะแนนรวม ${s}<div class="big">${'⭐'.repeat(st)}</div></div>${btn('เล่นอีกรอบ','menu()','p')}${btn('🏆 ดูอันดับ','rank()')}`);party(50);beep(true)}
-const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+v],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['🎆 ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
+const CATS=[['⭐ เลเวล',u=>lv(u),v=>'Lv.'+(v===Infinity?'∞':v)],['🏅 คะแนน',u=>u.best||0,v=>v+' คะแนน'],['✅ ตอบถูก',u=>u.right||0,v=>v+' ข้อ'],['🔥 คอมโบ',u=>u.mc||0,v=>'x'+v],['🎆 ตีบอส',u=>(db.snow&&db.snow.dmg[u.name])||0,v=>v.toLocaleString()]];
 function rank(mine=false,c=0){load();const [title,val,fmt]=CATS[c],u=me&&!isAd(U())&&!U().cheat?U():null;
   const all=Object.values(db.users).filter(x=>x.name.trim().toUpperCase()!==ADMIN.name&&!x.cheat&&!x.isAdmin).sort((a,b)=>val(b)-val(a)||b.best-a.best),list=all;
   const tag=x=>`<b style="color:${PF.color[pf(x).color]}">${isP(x)?'👑 ':''}${esc(x.name)}</b>`;
@@ -604,8 +606,8 @@ admin=async function(note=''){
   ${btn('กลับเมนูเกม','menu()','w')}`);
 };
 const REQ=[1,1,3,4,6,8];
-let inOnet=false,ex=null;
-function goOnet(){const u=U(),h=$('#hero');if(!u.won)return say('🔒 ต้องชนะบอสใหญ่ก่อน');if(lv(u)<10&&!isAd(u))return say('🔒 ต้องถึงเลเวล 10 ก่อน');if(walking)return;walking=true;if(h){h.style.left=POS[6][0]+'%';h.style.top=POS[6][1]+30+'px'}setTimeout(()=>{walking=false;if(!h||h.isConnected){ex=null;inOnet=true;const x=U();x.done=0;save();next()}},650)}
+let inOnet=false,ex=null,rp=null;
+function goOnet(){const u=U(),h=$('#hero');if(!u.won)return say('🔒 ต้องชนะบอสใหญ่ก่อน');if(lv(u)<10&&!isAd(u))return say('🔒 ต้องถึงเลเวล 10 ก่อน');if(walking)return;walking=true;if(h){h.style.left=POS[6][0]+'%';h.style.top=POS[6][1]+30+'px'}setTimeout(()=>{walking=false;if(!h||h.isConnected){ex=null;rp=null;inOnet=true;const x=U();x.done=0;save();next()}},650)}
 const MB=bank(`ค่าของ 3/4 เป็นทศนิยมเท่ากับเท่าใด?|0.75|0.34|0.43|0.25
 1 กิโลกรัม เท่ากับกี่กรัม?|1000|100|10000|10
 1 ลิตร เท่ากับกี่มิลลิลิตร?|1000|100|10|10000
@@ -1035,15 +1037,16 @@ const EX=[
 แก๊สใดเป็นสาเหตุสำคัญของภาวะโลกร้อน?|คาร์บอนไดออกไซด์|ออกซิเจน|ไนโตรเจน|ฮีเลียม
 ข้อใดช่วยลดขยะได้ดีที่สุด?|พกถุงผ้า|ใช้หลอดพลาสติก|ใช้กล่องโฟม|ขอถุงเพิ่ม`)}];
 let exBag=[];
+function goRp(i){const u=U();if(u.hearts<=0)return over();rp=i;ex=null;inOnet=true;u.exd=0;save();next();checkBoss()}
 function exPick(){if(!exBag.length)exBag=mix(EX[ex].q);return exBag.pop()}
 function exScreen(note=''){
-  show(`${hud()}<h2>📚 ด่านเสริม</h2><p>ตอบถูก 5 ข้อเพื่อผ่าน ครั้งแรกของแต่ละวันได้ 10 🪙</p><div class="msg">${note}</div>${EX.map((e,i)=>btn(`${qd(U())['ex'+i]?'✅ ':''}${e.n}`,`goEx(${i})`,'p')).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>📚 ด่านเสริม</h2><p>ตอบถูก 5 ข้อเพื่อผ่าน ครั้งแรกของแต่ละวันได้ 10 🪙 รอบต่อไปได้ 5 🪙</p><div class="msg">${note}</div>${EX.map((e,i)=>btn(`${qd(U())['ex'+i]?'✅ ':''}${e.n}`,`goEx(${i})`,'p')).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
-function goEx(i){const u=U();if(u.hearts<=0)return over();ex=i;inOnet=true;exBag=[];u.exd=0;save();next()}
+function goEx(i){const u=U();if(u.hearts<=0)return over();ex=i;rp=null;inOnet=true;exBag=[];u.exd=0;save();next()}
 function exDone(){
   const u=U(),x=qd(u),k='ex'+ex,first=!x[k];inOnet=false;
-  if(first){x[k]=1;u.coins=(u.coins||0)+10}
-  save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':''}`);
+  x[k]=1;u.coins=(u.coins||0)+(first?10:5);
+  save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
 }
 </script>
 </body>
