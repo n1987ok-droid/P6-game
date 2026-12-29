@@ -1161,6 +1161,9 @@ async function claimWeek(i){
 
 function pcRow(){const u=U(),p=pf(u);return `<div class="c"><b>👑 สีชื่อพรีเมี่ยม</b>${isP(u)?`<div class="grid">${Object.entries(PC).map(([k,n])=>btn(n,`setPc('${k}')`,!p.xc&&p.pc===k?'gold':'w')).join('')}</div>`:'<p>🔒 เฉพาะพรีเมี่ยม</p>'}</div>`}
 function setPc(k){const u=U(),y=scrollY;if(!isP(u))return;u.pf=pf(u);u.pf.pc=k;u.pf.xc='';save();editProfile();scrollTo(0,y)}
+
+// แบนเนอร์พื้นฐานขยับได้ (ยกเว้นแบบสีพื้นอันแรก)
+PF.banner.forEach((v,i)=>{if(/gradient/.test(v))PF.banner[i]=v+';background-size:180% 180%;animation:xbg 3s ease-in-out infinite alternate'});
 </script>
 </body>
 </html>
