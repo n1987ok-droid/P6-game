@@ -963,7 +963,7 @@ syncOwned=async function(){
   const u=U();if(!u||!myId)return;
   const {data}=await sb.from('owned').select('item').eq('player_id',myId);
   if(!data)return;
-  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];
+  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];u.own=data.map(r=>r.item).filter(k=>XI[k]);
   u.pets=data.filter(r=>r.item.startsWith('pet:')).map(r=>r.item.slice(4)).filter(k=>PETS[k]);
 };
 box=function(note=''){
@@ -1002,7 +1002,7 @@ syncOwned=async function(){
   const u=U();if(!u||!myId)return;
   const {data}=await sb.from('owned').select('item,nick').eq('player_id',myId);
   if(!data)return;
-  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];
+  u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];u.own=data.map(r=>r.item).filter(k=>XI[k]);
   const pets=data.filter(r=>r.item.startsWith('pet:')&&PETS[r.item.slice(4)]);
   u.pets=pets.map(r=>r.item.slice(4));
   u.petNames=Object.fromEntries(pets.filter(r=>r.nick).map(r=>[r.item.slice(4),r.nick]));
