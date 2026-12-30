@@ -102,7 +102,16 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 <body>
 <main id="app"></main>
 <div id="boss"></div>
+<script>
+// ถ้าเกมพัง ให้บอกสาเหตุแทนจอเปล่า
+function bootFail(m){const a=document.getElementById('app');if(a&&!a.innerHTML.trim()){a.innerHTML='<p style="color:#fff;padding:24px;text-align:center">เปิดเกมไม่สำเร็จ<br><small></small></p>';a.querySelector('small').textContent=m}}
+addEventListener('error',e=>bootFail(e.message||'โหลดไฟล์ไม่ได้'));
+addEventListener('unhandledrejection',e=>bootFail(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
+// เกินเวลาแล้วยังจอเปล่า
+setTimeout(()=>bootFail('รอเซิร์ฟเวอร์นานเกินไป ลองรีเฟรช'),12000);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>
 const ADMIN={name:'ADMIN',hash:'975554e83a97dd7af845549217f13eadff4ed40dd9a0b7d9f963a676d452cae7'};
 const KEY='schoolAdv';
