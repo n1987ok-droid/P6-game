@@ -97,6 +97,9 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .nm-emerald{background-image:linear-gradient(90deg,#047857,#34d399,#047857)}
 .nm-galaxy{background-image:linear-gradient(90deg,#4338ca,#d946ef,#22d3ee,#4338ca)}
 @keyframes xbg{from{background-position:0 0}to{background-position:100% 100%}}
+.cats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cats button{margin:0;padding:6px 4px;font-size:14px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body>
@@ -605,7 +608,9 @@ auth=async function(reg){
 const localHome=home;
 home=()=>{leavePresence();if(myId){push().then(()=>sb.auth.signOut());myId=null}localHome()};
 const localRank=rank;
-rank=async(mine,c)=>{await push();await pull();localRank(mine,c)};
+rank=async(mine,c)=>{let ok=false;try{await push();ok=!!(await pull())}catch(e){}
+  localRank(mine,c);
+  if(!ok)document.querySelector('.cats')?.insertAdjacentHTML('beforebegin',`<div class="c">⚠️ โหลดอันดับล่าสุดไม่ได้ ข้อมูลอาจเก่า ${btn('ลองใหม่',`rank(false,${c||0})`,'w')}</div>`)};
 (async()=>{
   const {data}=await sb.auth.getSession();
   if(data.session){const rows=await pull(),row=rows&&rows.find(r=>r.id===data.session.user.id);if(row){myId=row.id;me=row.name;await checkAdm();await push();joinPresence();return menu()}}
@@ -1198,6 +1203,7 @@ function duelMenu(note=''){
   show(`${hud()}<h2>⚔️ ดวลสัตว์เลี้ยง</h2><p>ตอบถูกสัตว์เลี้ยงจะโจมตี ตอบเร็วกว่าตีแรงขึ้น</p><p style="font-size:48px">${petE()}</p><div class="msg">${note}</div>${btn('สร้างห้องดวล',"duelJoin(String(1000+(Math.random()*9000|0)),true)",'p')}<input id="dc" inputmode="numeric" maxlength="4" placeholder="รหัสดวล 4 หลักจากเพื่อน">${btn('เข้าดวล',"duelCode()",'gold')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function duelCode(){const c=$('#dc').value.trim();/^\d{4}$/.test(c)?duelJoin(c,false):duelMenu('ใส่รหัส 4 หลักก่อนนะ')}
+function duelBeat(){const d=D;if(!d||d.host||d.over)return;clearTimeout(d.wait);d.wait=setTimeout(()=>{if(D===d&&!d.over)duelEnd('ขาดการเชื่อมต่อกับเพื่อน')},22000)}
 function duelQuit(){if(!D)return;clearTimeout(D.to);clearTimeout(D.wait);clearInterval(D.watch);sb.removeChannel(D.ch);D=null}
 function duelJoin(code,host){
   duelQuit();
@@ -1210,10 +1216,10 @@ function duelJoin(code,host){
     if(d.op){if(!d.over&&!l.some(x=>x.id===d.op.id))duelEnd('เพื่อนออกจากการดวล');return}
     if(d.host){const g=l.find(x=>x.id!==myId&&!x.host);if(g){d.op=g;d.ch.send({type:'broadcast',event:'start',payload:{h:d.me,g:g.id}});duelRound()}}
   });
-  on('start',m=>{if(d.host)return;if(m.g!==myId)return duelMenu('ห้องนี้เต็มแล้ว');d.op=m.h;clearTimeout(d.wait)});
-  on('q',m=>{if(!d.host&&d.op)duelShow(m)});
-  on('ans',m=>{if(d.host&&d.op&&m.id===d.op.id&&m.n===d.n){d.ans.g=m;duelResolve()}});
-  on('res',m=>{if(!d.host&&d.op)duelResult(m)});
+  on('start',m=>{if(d.host)return;if(m.g!==myId)return duelMenu('ห้องนี้เต็มแล้ว');d.op=m.h;duelBeat()});
+  on('q',m=>{if(!d.host&&d.op&&!d.over&&m.n>d.n){duelBeat();duelShow(m)}});
+  on('ans',m=>{if(d.host&&d.op&&!d.over&&m.id===d.op.id&&m.n===d.n&&!d.ans.g){d.ans.g=m;duelResolve()}});
+  on('res',m=>{if(!d.host&&d.op&&!d.over&&d.resolved!==d.n){d.resolved=d.n;duelBeat();duelResult(m)}});
   d.ch.subscribe(async st=>{
     if(D!==d)return;
     if(st==='SUBSCRIBED')await d.ch.track({...d.me,host});
@@ -1244,7 +1250,7 @@ function duelPick(i){
   if(d.host){d.ans.h=r;duelResolve()}else d.ch.send({type:'broadcast',event:'ans',payload:r});
 }
 function duelResolve(late){
-  const d=D,{h,g}=d.ans;if(d.resolved===d.n||(!late&&!(h&&g)))return;
+  const d=D;if(!d||d.over||!d.q)return;const {h,g}=d.ans;if(d.resolved===d.n||(!late&&!(h&&g)))return;
   d.resolved=d.n;clearTimeout(d.to);
   const hit=(x,y)=>x?.ok?20+(!y?.ok||x.ms<y.ms?8:0):0,dh=hit(g,h),dg=hit(h,g);
   d.hp=[Math.max(0,d.hp[0]-dh),Math.max(0,d.hp[1]-dg)];
@@ -1265,7 +1271,7 @@ function duelResult(m){
   }else duelEnd(a<b?'แพ้รอบนี้ ลองใหม่นะ':'เสมอกัน 🤝');
 }
 function duelEnd(t){
-  const d=D;d.over=true;
+  const d=D;if(!d||d.over)return;d.over=true;clearTimeout(d.wait);
   show(`<div id="duel">${duelBars()}<h2>${t}</h2>${btn('ดวลอีกครั้ง','duelMenu()','p')}${btn('กลับหมู่บ้าน','duelQuit();menu()','w')}</div>`);
   clearTimeout(d.to);
 }
