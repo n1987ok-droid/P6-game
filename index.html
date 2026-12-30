@@ -178,11 +178,11 @@ Object.assign(XI,{'color:ice':['ชื่อฟ้าน้ำแข็ง','ice
 Object.keys(XI).filter(k=>k.startsWith('banner:')).forEach(k=>XI[k][1]+=';background-size:180% 180%;animation:xbg 3s ease-in-out infinite alternate');
 const PC={gold:'ชื่อสีทอง',silver:'ชื่อสีเงิน',rain:'ชื่อสายรุ้ง'};
 function nm(u){const p=pf(u),c=xOwn(u,p.xc)||(isP(u)&&PC[p.pc]?p.pc:'');return c?`<span class="nm nm-${c}">${esc(dn(u))}</span>`:esc(dn(u))}
-const xOwn=(u,k)=>XI[k]&&[...(u.own||[]),...(u.won||[])].includes(k)?XI[k][1]:null;
+const xOwn=(u,k)=>XI[k]&&[...(u.own||[]),...(u.nyw||[])].includes(k)?XI[k][1]:null;
 const END=Date.parse('2027-01-05T00:00:00+07:00'),live=()=>Date.now()<END;
 const EVT=[['🎄','คริสมาส','6px double #d6293e','#22b96b'],['🎈','วันเด็ก','6px dashed #2f9bff','#ffcf33'],['🎆','ปีใหม่','6px ridge #ffc400','#c471f5']];
 const NY_COST=1000;
-const nyPool=u=>[['frame:ny2027','กรอบปีใหม่ 2027',(u.fr||[]).includes('ny2027')],...['banner:ny2027','emoji:ny2027'].map(k=>[k,XI[k][0],[...(u.own||[]),...(u.won||[])].includes(k)])];
+const nyPool=u=>[['frame:ny2027','กรอบปีใหม่ 2027',(u.fr||[]).includes('ny2027')],...['banner:ny2027','emoji:ny2027'].map(k=>[k,XI[k][0],[...(u.own||[]),...(u.nyw||[])].includes(k)])];
 function gacha(note=''){
   if(Date.now()>=NY_END)return menu();
   const u=U(),own=u.ev||[],l=nyPool(u),left=l.filter(x=>!x[2]);
@@ -192,7 +192,7 @@ function roll(){
   const u=U(),left=nyPool(u).filter(x=>!x[2]);if(Date.now()>=NY_END||!left.length)return gacha();
   if(!isAd(u)){if((u.coins||0)<NY_COST)return gacha(`เหรียญไม่พอ (ต้องมี ${NY_COST} 🪙)`);u.coins-=NY_COST}
   const [k,n]=rand(left);
-  if(k[0]==='f')u.fr=[...(u.fr||[]),'ny2027'];else u.won=[...(u.won||[]),k];
+  if(k[0]==='f')u.fr=[...(u.fr||[]),'ny2027'];else u.nyw=[...(u.nyw||[]),k];
   save();beep(true);party(30);gacha(`ได้ ${n} แล้ว! 🎉 ไปเลือกใส่ที่โปรไฟล์`);
 }
 function wear(i){const u=U();u.pf=pf(u);u.pf.ev=i;save();gacha()}
@@ -577,7 +577,8 @@ async function push(){
   l.prem=Math.max(l.prem||0,s.prem||0);
   l.lvr=u.lvr=Math.max(l.lvr||1,s.lvr||1);
   l.fr=[...new Set([...(l.fr||[]),...(s.fr||[])])];
-  l.won=u.won=[...new Set([...(l.won||[]),...(s.won||[])])];
+  fixWon(l);fixWon(u);fixWon(s);
+  l.won=u.won=!!(l.won||s.won);l.nyw=u.nyw=[...new Set([...(l.nyw||[]),...(s.nyw||[])])];
   if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
   const claimed=u.claimed||[];let add=0;
   for(const g of l.inbox)if(!claimed.includes(g.id)){add+=g.amt;claimed.push(g.id)}
@@ -585,7 +586,7 @@ async function push(){
   Object.assign(u,{coins:l.coins,claimed:l.claimed,prem:l.prem,ban:l.ban,fr:l.fr});if(!l.req)delete u.req;
   const {error}=await sb.from('players').upsert({id:myId,name:u.name,room:null,data:l});if(error)warn();
 }
-async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data,is_admin,coins,display').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...r.data,name:r.name,room:r.room,isAdmin:r.is_admin,coins:r.coins,synced:r.coins,disp:r.display||''};localSave();return data}
+async function pull(){const {data,error}=await sb.from('players').select('id,name,room,data,is_admin,coins,display').limit(500);if(error)return null;db.users={};for(const r of data)db.users[r.name]={...fixWon(r.data||{}),name:r.name,room:r.room,isAdmin:r.is_admin,coins:r.coins,synced:r.coins,disp:r.display||''};localSave();return data}
 auth=async function(reg){
   if(busy)return;const n=$('#n').value.trim(),p=$('#pw').value;
   if(!n||n==='__proto__'||n.toUpperCase()===ADMIN.name)return say('ใช้ชื่อนี้ไม่ได้');
@@ -1135,14 +1136,14 @@ function exDone(){
   (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉${first?' +10 🪙':' +5 🪙'}`);
 }
 
-function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>!x[3]||Date.now()<x[3]).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.won||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>!x[3]||Date.now()<x[3]).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.nyw||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
 async function buyX(k){
   await walletSync();
   const {error}=await sb.rpc('buy_item',{item_key:k});
   if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีชิ้นนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
   await walletSync();await syncOwned();save();storeScreen(`ซื้อ ${XI[k][0]} แล้ว ✅`);
 }
-function xRow(){const u=U(),p=pf(u),l=[...(u.own||[]),...(u.won||[])].filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k||p.xc===k?'gold':'w')).join('')}</div></div>`:''}
+function xRow(){const u=U(),p=pf(u),l=[...(u.own||[]),...(u.nyw||[])].filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k||p.xc===k?'gold':'w')).join('')}</div></div>`:''}
 function setX(k){const u=U(),y=scrollY;u.pf=pf(u);u.pf[{e:'xe',b:'xb',c:'xc'}[k[0]]]=k;if(k[0]==='c')u.pf.pc='';save();editProfile();scrollTo(0,y)}
 
 const lvCoins=(a,b)=>(b-a)*20+(Math.floor(b/10)-Math.floor(a/10))*100;
@@ -1286,6 +1287,9 @@ async function renameMe(){
   if(error){const m=error.message||'';return say(/too soon/.test(m)?'ยังไม่ครบ 30 วัน':/taken/.test(m)?'มีคนใช้ชื่อนี้แล้ว':/bad name/.test(m)?'ชื่อนี้ใช้ไม่ได้':'เปลี่ยนชื่อไม่สำเร็จ')}
   U().disp=n;save();editProfile();say('เปลี่ยนชื่อแล้ว ✅');
 }
+
+// won = ชนะบอสใหญ่ (จริง/เท็จ) ส่วนของจากตู้ปีใหม่เก็บใน nyw
+function fixWon(d){if(d&&Array.isArray(d.won)){d.nyw=[...new Set([...(d.nyw||[]),...d.won])];d.won=false}return d}
 </script>
 </body>
 </html>
