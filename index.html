@@ -100,6 +100,10 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .cats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cats button{margin:0;padding:6px 4px;font-size:14px}
 main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+.g3s{position:relative;height:250px;perspective:700px;touch-action:none;display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 88%,#d6293e 0 22%,transparent 23%),linear-gradient(#2b2f66,#151838);border-radius:18px;cursor:grab}
+.g3f{position:absolute;left:50%;width:0;height:0;top:55px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-25deg)}
+.g3b{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}.g3b i{position:absolute;display:block;left:0;top:0;border:1px solid #0003;font-style:normal}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{margin:0;min-height:48px;padding:4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -225,7 +229,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${tipCard()}${lvBtn()}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -582,6 +586,7 @@ async function push(){
   l.fr=[...new Set([...(l.fr||[]),...(s.fr||[])])];
   fixWon(l);fixWon(u);fixWon(s);
   l.won=u.won=!!(l.won||s.won);l.nyw=u.nyw=[...new Set([...(l.nyw||[]),...(s.nyw||[])])];
+  l.gear=u.gear=[...new Set([...(l.gear||[]),...(s.gear||[])])];
   if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
   const claimed=u.claimed||[];let add=0;
   for(const g of l.inbox)if(!claimed.includes(g.id)){add+=g.amt;claimed.push(g.id)}
@@ -1148,7 +1153,7 @@ async function buyX(k){
   if(error){const m=error.message||'';return storeScreen(/already/.test(m)?'มีชิ้นนี้แล้ว':/not enough/.test(m)?'เหรียญไม่พอ':'ซื้อไม่สำเร็จ ลองใหม่')}
   await walletSync();await syncOwned();save();storeScreen(`ซื้อ ${XI[k][0]} แล้ว ✅`);
 }
-function xRow(){const u=U(),p=pf(u),l=[...(u.own||[]),...(u.nyw||[])].filter(k=>XI[k]);return l.length?`<div class="c"><b>✨ ของพิเศษ</b><div class="grid">${l.map(k=>btn(k[0]==='e'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k||p.xc===k?'gold':'w')).join('')}</div></div>`:''}
+function xRow(){const u=U(),p=pf(u),l=[...(u.own||[]),...(u.nyw||[])].filter(k=>XI[k]);return [['emoji','อิโมจิพิเศษ'],['banner','แบนเนอร์พิเศษ'],['color','สีชื่อจากร้าน']].map(([t,h])=>{const m=l.filter(k=>k.startsWith(t+':'));return m.length?`<div class="c"><b>${h}</b><div class="grid">${m.map(k=>btn(t==='emoji'?XI[k][1]:XI[k][0],`setX('${k}')`,p.xe===k||p.xb===k||p.xc===k?'gold':'w')).join('')}</div></div>`:''}).join('')}
 function setX(k){const u=U(),y=scrollY;u.pf=pf(u);u.pf[{e:'xe',b:'xb',c:'xc'}[k[0]]]=k;if(k[0]==='c')u.pf.pc='';save();editProfile();scrollTo(0,y)}
 
 const lvCoins=(a,b)=>(b-a)*20+(Math.floor(b/10)-Math.floor(a/10))*100;
@@ -1296,6 +1301,52 @@ async function renameMe(){
 
 // won = ชนะบอสใหญ่ (จริง/เท็จ) ส่วนของจากตู้ปีใหม่เก็บใน nyw
 function fixWon(d){if(d&&Array.isArray(d.won)){d.nyw=[...new Set([...(d.nyw||[]),...d.won])];d.won=false}return d}
+
+/* ===== ตัวละคร 3D + ชุดเกราะ ===== */
+const SLOT={head:'หมวก',body:'เสื้อเกราะ',arm:'ถุงแขน',leg:'สนับขา',boot:'รองเท้า'};
+const TIER=[['ผ้า','#cfd6e4',50],['เขียว','#2fbf71',28],['ฟ้า','#2f8bff',15],['ม่วง','#a45cff',5.5],['ทอง','#ffc61a',1.5]];
+const GEAR_COST=200;
+function g3Box(w,h,d,x,y,c,face=''){
+  const f=(W,H,t,b,x='')=>`<i style="width:${W}px;height:${H}px;margin:${-H/2}px 0 0 ${-W/2}px;background:${c};filter:brightness(${b});transform:${t};text-align:center;font-size:13px;line-height:${H}px;color:#222">${x}</i>`;
+  return `<div class="g3b" style="transform:translate3d(${x}px,${y}px,0)">${f(w,h,`translateZ(${d/2}px)`,1,face)}${f(w,h,`rotateY(180deg) translateZ(${d/2}px)`,.7)}${f(d,h,`rotateY(90deg) translateZ(${w/2}px)`,.85)}${f(d,h,`rotateY(-90deg) translateZ(${w/2}px)`,.85)}${f(w,d,`rotateX(90deg) translateZ(${h/2}px)`,1.12)}${f(w,d,`rotateX(-90deg) translateZ(${h/2}px)`,.6)}</div>`;
+}
+function fig3d(u){
+  const q=u.geq||{},col=(k,base)=>TIER[q[k]]?.[1]||base,skin='#f4c29a';
+  return `<div class="g3s"><div class="g3f">${g3Box(56,52,52,0,0,skin,'• ‿ •')}${q.head!=null?g3Box(62,20,58,0,-32,col('head'))+g3Box(10,14,10,0,-48,col('head')):g3Box(58,12,54,0,-30,'#4a2f1d')}${g3Box(54,62,32,0,60,col('body','#e8556a'),q.body!=null?'◆':'')}${[-39,39].map(x=>g3Box(20,56,22,x,57,col('arm',skin))).join('')}${[-14,14].map(x=>g3Box(23,48,26,x,117,col('leg','#34407a'))+g3Box(25,16,36,x,149,col('boot','#5b4636'))).join('')}</div></div>`;
+}
+function spinFig(){
+  const st=$('.g3s'),f=$('.g3f');if(!st||!f)return;let a=-25,x=null;
+  st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
+  st.onpointermove=e=>{if(x==null)return;a+=e.clientX-x;x=e.clientX;f.style.transform=`rotateX(-8deg) rotateY(${a}deg)`};
+}
+function armorScreen(note=''){
+  const u=U(),own=u.gear||[],q=u.geq||{};
+  show(`${hud()}<h2>🛡️ ตัวละครและชุดเกราะ</h2>${fig3d(u)}<p><small>ลากเพื่อหมุนดูรอบตัว</small></p><div class="msg">${note}</div>${btn(`🎰 สุ่มชุดเกราะ (${GEAR_COST} 🪙)`,'gearRoll()','gold')}<p><small>โอกาสออก: ${TIER.map(t=>`${t[0]} ${t[2]}%`).join(' · ')}<br>ได้ซ้ำคืน 50 🪙</small></p>${Object.entries(SLOT).map(([k,n])=>`<div class="c"><b>${n}</b><div class="tabs">${TIER.map((t,i)=>own.includes(k+':'+i)?`<button class="w ${q[k]===i?'on':''}" style="border-color:${t[1]}" onclick="gearWear('${k}',${i})">${t[0]}</button>`:`<button class="w" style="opacity:.35">🔒 ${t[0]}</button>`).join('')}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  spinFig();
+}
+function gearRoll(){
+  const u=U();if(!isAd(u)){if((u.coins||0)<GEAR_COST)return armorScreen(`เหรียญไม่พอ (ต้องมี ${GEAR_COST} 🪙)`);u.coins-=GEAR_COST}
+  let r=Math.random()*100,t=0;while(t<4&&r>=TIER[t][2])r-=TIER[t++][2];
+  const k=rand(Object.keys(SLOT)),id=k+':'+t,dup=(u.gear||[]).includes(id);
+  if(dup){if(!isAd(u))u.coins+=50}else{u.gear=[...(u.gear||[]),id];u.geq={...u.geq,[k]:t}}
+  save();beep(true);if(t>=3&&!dup)party(30);
+  armorScreen(`ได้ ${SLOT[k]}${TIER[t][0]}${dup?' (ซ้ำ คืน 50 🪙)':' 🎉'}`);
+}
+function gearWear(k,i){const u=U(),y=scrollY;u.geq={...u.geq};if(u.geq[k]===i)delete u.geq[k];else u.geq[k]=i;save();armorScreen();scrollTo(0,y)}
+
+/* ===== จัดหมวดหน้าแต่งโปรไฟล์ ===== */
+const PTABS=['😀 อิโมจิ','🌈 แบนเนอร์','🖼️ กรอบ','✏️ ชื่อ','🐾 สัตว์'];
+let pTab=0;
+const plainEdit=editProfile;
+editProfile=function(){
+  plainEdit();
+  const cards=[...document.querySelectorAll('#app .c')].filter(c=>{const h=c.querySelector(':scope>b');return h&&c.querySelector('button,input,p')&&/อิโมจิ|แบนเนอร์|กรอบ|ชื่อ|สัตว์|ของพิเศษ/.test(h.textContent)});
+  if(!cards.length)return;
+  const sort=c=>{const t=c.querySelector(':scope>b').textContent;return /สัตว์/.test(t)?4:/ชื่อ/.test(t)?3:/กรอบ/.test(t)?2:/แบนเนอร์/.test(t)?1:0};
+  cards.forEach(c=>c.hidden=sort(c)!==pTab);
+  cards[0].insertAdjacentHTML('beforebegin',`<div class="tabs">${PTABS.map((n,i)=>`<button class="${i===pTab?'gold':'w'}" onclick="pickTab(${i})">${n}</button>`).join('')}<button class="w" onclick="armorScreen()">🛡️ เกราะ</button></div>`);
+};
+function pickTab(i){const y=scrollY;pTab=i;editProfile();scrollTo(0,y)}
 </script>
 </body>
 </html>
