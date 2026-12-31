@@ -229,7 +229,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyOn()&&!U().nyb?btn('🐲 บอสคืนข้ามปี (ถึง 1 ม.ค.)','nyStart()','d'):''}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -586,7 +586,7 @@ async function push(){
   l.fr=[...new Set([...(l.fr||[]),...(s.fr||[])])];
   fixWon(l);fixWon(u);fixWon(s);
   l.won=u.won=!!(l.won||s.won);l.nyw=u.nyw=[...new Set([...(l.nyw||[]),...(s.nyw||[])])];
-  l.nyb=u.nyb=!!(l.nyb||s.nyb);
+  l.nyb2=u.nyb2=!!(l.nyb2||s.nyb2);
   if((s.xr||0)>(l.xr||0)){l.xp=u.xp=s.xp;l.xr=u.xr=s.xr} // แอดมินรีเซ็ตเลเวล
   l.gear=u.gear=[...new Set([...(l.gear||[]),...(s.gear||[])])];
   if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
@@ -1356,24 +1356,28 @@ function loot(){
   u.coins=(u.coins||0)+c;u.xp=(u.xp??u.best??0)+x;
   return `ดรอป +${x} XP +${c} 🪙${lv(u)>before?' 🆙 เลเวลอัป!':''}`;
 }
-/* ===== บอสคืนข้ามปี ===== */
-const NYB_HP=20,nyOn=()=>Date.now()>=Date.parse('2026-12-31T00:00:00+07:00')&&Date.now()<Date.parse('2027-01-02T00:00:00+07:00');
-let nyb=null;
-function nyStart(){if(!nyOn()||U().nyb)return menu();nyb={hp:NYB_HP,life:5};nyNext()}
-function nyNext(msg=''){
-  nyb.q=make(rand([0,1,2,3,4]));
-  show(`<div class="c" id="card"><div class="big">🐲🎆</div><h2>บอสคืนข้ามปี</h2><progress max="${NYB_HP}" value="${nyb.hp}"></progress><p>เลือดบอส ${nyb.hp}/${NYB_HP} · ${'❤️'.repeat(nyb.life)}</p><div class="msg">${msg}</div><h2>${nyb.q.t}</h2>${nyb.q.o.map((o,i)=>btn(o,`nyHit(${i})`)).join('')}${btn('ถอย','menu()','w')}</div>`);
+/* ===== บอสคืนข้ามปี: เลือดรวมอยู่ที่เซิร์ฟเวอร์ ===== */
+const NY_HP=20027,nyOn=()=>Date.now()>=Date.parse('2026-12-31T00:00:00+07:00')&&Date.now()<Date.parse('2027-01-02T00:00:00+07:00');
+const nyShow=()=>!U().nyb2&&Date.now()<Date.parse('2027-01-09T00:00:00+07:00');
+let nyq=null,nyBusy=false;
+async function nyCall(hit){const {data,error}=await sb.rpc('ny_hit',{hit});return error?null:data}
+async function nyStart(){const b=await nyCall(false);if(!b)return say('เชื่อมต่อบอสไม่ได้ ลองใหม่');nyDraw(b)}
+function nyDraw(b,msg=''){
+  const alive=b.hp>0,open=alive&&nyOn();nyq=open?make(rand([0,1,2,3,4])):null;
+  show(`<div class="c" id="card" data-ny><div class="big">🐲🎆</div><h2>บอสคืนข้ามปี</h2><progress max="${NY_HP}" value="${b.hp}"></progress><p>❤️ ${b.hp.toLocaleString()} / ${NY_HP.toLocaleString()}<br>คุณตีไปแล้ว ${b.mine.toLocaleString()}</p><div class="msg">${msg}</div>${open?`<h2>${nyq.t}</h2>${nyq.o.map((o,i)=>btn(o,`nyHit(${i})`)).join('')}`:alive?'<p>หมดเวลาตีแล้ว</p>':b.mine?btn('🎁 รับ 2027 XP + 2027 🪙','nyClaim()','gold'):'<p>บอสถูกปราบแล้ว 🎉</p>'}${btn('กลับหมู่บ้าน','menu()','w')}</div>`);
 }
-let nyBusy=false;
 async function nyHit(i){
-  if(!nyb||nyBusy)return;const u=U(),ok=nyb.q.o[i]===nyb.q.a,ans=nyb.q.a;beep(ok);
-  if(ok)nyb.hp--;else nyb.life--;
-  if(nyb.hp>0&&nyb.life>0)return nyNext(ok?'โจมตีโดน! ⚔️':`พลาด คำตอบคือ ${ans}`);
-  if(nyb.hp>0){nyb=null;menu();return say('แพ้บอส ลองใหม่ได้ก่อนหมดเวลา')}
-  nyb=null;if(u.nyb||!nyOn())return menu();nyBusy=true;
-  u.coins=(u.coins||0)+2027;const ok2=await walletSync();
-  if(ok2){u.nyb=true;u.xp=(u.xp??u.best??0)+2027;save();party(50)}
-  nyBusy=false;menu();say(ok2?'ชนะบอสคืนข้ามปี! 🎉 +2027 XP +2027 🪙':'รับรางวัลไม่สำเร็จ ลองตีใหม่');
+  if(!nyq||nyBusy)return;nyBusy=true;const ok=nyq.o[i]===nyq.a,ans=nyq.a;nyq=null;beep(ok);
+  const b=await nyCall(ok);
+  setTimeout(()=>{nyBusy=false;if(!$('[data-ny]'))return;if(!b){menu();return say('เชื่อมต่อบอสไม่ได้')}nyDraw(b,ok?`โจมตี ${b.dmg}! ⚔️`:`พลาด คำตอบคือ ${ans}`)},2100);
+}
+async function nyClaim(){
+  if(nyBusy)return;nyBusy=true;
+  const {data,error}=await sb.rpc('ny_claim');nyBusy=false;
+  if(error)return say('รับไม่สำเร็จ ลองใหม่');
+  const u=U();
+  if(data){u.coins=(u.coins||0)+2027;u.synced=(u.synced||0)+2027;u.xp=(u.xp??u.best??0)+2027;party(50)}
+  u.nyb2=true;save();menu();say(data?'ได้ +2027 XP +2027 🪙 🎉':'รับรางวัลไปแล้ว');
 }
 </script>
 </body>
