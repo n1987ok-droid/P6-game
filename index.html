@@ -229,7 +229,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${bigCard()}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -1388,6 +1388,42 @@ admin=async function(...x){
   await plainAdmin(...x);
   const {data,error}=await sb.rpc('chest_list');
   document.querySelector('#app .nav')?.insertAdjacentHTML('beforebegin',`<div class="c"><b>🎁 คนที่กดกล่องสมบัติ</b>${error?'<p>โหลดไม่ได้</p>':(data||[]).map(r=>`<p>${esc(r.name)} · ${r.times} ครั้ง · ${new Date(r.last_at).toLocaleString('th-TH')}</p>`).join('')||'<p>ยังไม่มีใครกด</p>'}</div>`);
+};
+
+/* ===== นับถอยหลังอัปเดตใหญ่ ===== */
+const BIG_AT=Date.parse('2027-02-05T00:00:00+07:00');
+const SPOILS=[['2027-01-10','🛍️ ของใหม่ในร้านค้า'],['2027-01-17','✨ เอฟเฟกต์เพิ่มเติม'],['2027-01-24','📱 โหมดแนวนอน'],['2027-01-31','🧍 โลก 3D เห็นตัวละครเพื่อน และสลับโหมดได้'],['2027-02-07','💘 ต่อไป: อีเวนต์วาเลนไทน์ 14 ก.พ.']];
+function leftText(){const t=BIG_AT-Date.now();if(t<=0)return 'ถึงวันอัปเดตแล้ว 🎉';const m=Math.floor(t/6e4);return `${Math.floor(m/1440)} วัน ${Math.floor(m/60)%24} ชม. ${m%60} นาที`}
+function bigCard(){return `<div class="c"><b>⏳ อัปเดตใหญ่ 5 ก.พ.</b><h2 id="bigLeft">${leftText()}</h2>${SPOILS.map(([d,n])=>{const at=Date.parse(d+'T00:00:00+07:00');return `<p>${Date.now()>=at?n:`❓ เปิดสปอย ${new Date(at).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'})}`}</p>`}).join('')}</div>`}
+setInterval(()=>{const e=$('#bigLeft');if(e)e.textContent=leftText()},30000);
+
+/* ===== ปิดปรับปรุง (แอดมินเปิดปิดเอง) ===== */
+let gameClosed=false,adminEntry=false;
+function paintClosed(){
+  let el=document.getElementById('closedBox');
+  const u=me&&U(),block=gameClosed&&!(u&&isAd(u))&&!(adminEntry&&!me);
+  if(!block){el?.remove();return}
+  if(el)return;
+  el=document.createElement('div');el.id='closedBox';
+  el.style.cssText='position:fixed;inset:0;z-index:999;background:#181b3f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center';
+  el.innerHTML='<div style="font-size:64px">🛠️</div><h1>เกมกำลังปิดปรับปรุง</h1><p style="font-size:20px">โปรดรอสักครู่ แล้วกลับมาเล่นใหม่นะจ๊ะ 💙</p><button style="width:auto;margin-top:40px;opacity:.6;font-size:12px" onclick="adminEntry=true;paintClosed();authForm(false)">แอดมินเข้าสู่ระบบ</button>';
+  document.body.appendChild(el);
+}
+async function checkClosed(){
+  try{const {data}=await sb.from('game_state').select('closed').limit(1);if(data?.length)gameClosed=!!data[0].closed}catch(e){}
+  if(me)adminEntry=false;
+  paintClosed();
+}
+checkClosed();setInterval(checkClosed,20000);
+async function toggleClosed(v){
+  const {error}=await sb.rpc('set_closed',{v});
+  if(error)return say('เปลี่ยนไม่สำเร็จ');
+  gameClosed=v;admin();
+}
+const panelBase=admin;
+admin=async function(...x){
+  await panelBase(...x);
+  if(isAd(U()))document.querySelector('#app .nav')?.insertAdjacentHTML('beforebegin',`<div class="c"><b>🛠️ สถานะเกม: ${gameClosed?'🔴 ปิดอยู่':'🟢 เปิดอยู่'}</b>${btn(gameClosed?'เปิดเกม':'ปิดปรับปรุง (กด 2 ครั้ง)',gameClosed?'toggleClosed(false)':"this.dataset.c?toggleClosed(true):(this.dataset.c=1,this.textContent='กดอีกครั้งเพื่อปิดเกม')",gameClosed?'p':'d')}</div>`);
 };
 </script>
 </body>
