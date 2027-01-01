@@ -210,7 +210,7 @@ color:['var(--ink)','#e8344b','#2f7bff','#159a55','#9b4dff','#e07000','#e0399a']
 const pf=u=>Object.assign({e:0,banner:0,frame:0,color:0,ev:-1,sk:''},u.pf);
 const isP=u=>u.prem>Date.now(),saleOn=()=>db.sale>Date.now();
 const FR={blue:['กรอบฟ้า',0,'#2f9bff',''],green:['กรอบเขียว',0,'#22b96b',''],pink:['กรอบชมพู',0,'#ff6fae',''],fire:['กรอบไฟ',1,'#ff5a1f','🔥'],ice:['กรอบน้ำแข็ง',1,'#9be7ff','❄️'],bolt:['กรอบสายฟ้า',1,'#ffe11a','⚡'],dragon:['กรอบมังกร',2,'#d6293e','🐉'],galaxy:['กรอบกาแล็กซี่',2,'#7c5cff','🌌'],black:['BLACK (LIMITED)',3,'#111','🖤'],crystal:['กรอบคริสตัล',2,'#38e1d6','💎'],phoenix:['กรอบฟีนิกซ์',2,'#ff7b00','🐦‍🔥'],rainbow:['กรอบสายรุ้ง',2,'#ff4fd8','🌈'],veteran:['กรอบนักสู้',2,'#00c853','🏅'],ny2027:['กรอบปีใหม่ 2027 (LIMITED)',2,'#ff2d55','🎆']};
-const NY_END=Date.parse('2027-01-16T00:00:00+07:00');
+const NY_END=Date.parse('2027-01-01T00:00:00+07:00'); // ปิดขายแล้ว ตอนจัด Flashback ค่อยเลื่อนวัน
 const XI={'banner:sunset':['แบนเนอร์อาทิตย์ตก','linear-gradient(120deg,#ff7e5f,#feb47b)',1000],'banner:aurora':['แบนเนอร์แสงเหนือ','linear-gradient(120deg,#0f2027,#2bc0a4,#7c5cff)',1800],'banner:rainbow':['แบนเนอร์สายรุ้ง','linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#47c5ff,#b16cff)',3000],
 'emoji:seal':['แมวน้ำ','🦭',800],'emoji:alien':['เอเลี่ยน','👽',1500],'emoji:king':['ราชาสิงโต','🦁',2500],
 'banner:ny2027':['แบนเนอร์พลุปีใหม่ (LIMITED)','radial-gradient(circle at 20% 30%,#ffd60a 0 6%,transparent 7%),radial-gradient(circle at 75% 60%,#ff2d95 0 7%,transparent 8%),radial-gradient(circle at 55% 20%,#3ee8ff 0 5%,transparent 6%),linear-gradient(135deg,#10163f,#4a1d6e)',1500,NY_END],
@@ -255,7 +255,7 @@ function menu(){
   const u=U();if(u.ban&&u.ban.why.startsWith('ค้างค่า')){delete u.ban;delete u.block}if(u.locked){home();return show(`<div class="big">🔒</div><h2>บัญชีนี้ถูกล็อกชั่วคราว รอแอดมินปลดล็อก</h2>${btn('กลับหน้าแรก','home()','w')}`)}if(banned(u))return banScreen();if(!u.read&&!isAd(u))return rules();if(u.hearts<=0)return over();if(me!==ADMIN.name)db.last=me;quest('login');mailbox(U());save();setTimeout(popNews,300);
   const xp=u.xp??u.best;
   show(`<div class="top"><span>⭐ Lv. ${lvText(u)}</span><progress max="100" value="${lvText(u)==='∞'?100:xp%100}"></progress><span>🪙 ${coin(u)}</span><button aria-label="ประกาศ" onclick="bell()" style="width:auto;min-height:44px;margin:0;padding:2px 8px;white-space:nowrap">🔔${unread(u)?`<b style="background:var(--r);color:#fff;border-radius:12px;padding:0 6px;margin-left:2px">${unread(u)}</b>`:''}</button></div>
-  <div class="c" style="background:linear-gradient(90deg,#ffd84d,#ff6fae,#7c5cff);color:#24305e;font-weight:600;text-align:center">🎆 สวัสดีปีใหม่ 2027 🎊</div><div class="map">${[['🎆',4,60],['🎇',88,55],['🎉',90,290],['🎊',4,285],['🥳',36,150],['✨',60,150],['🎈',46,385]].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
+  <div class="map">${[].map(d=>`<span class="deco" style="left:${d[1]}%;top:${d[2]}px">${d[0]}</span>`).join('')}
   <button style="left:50%;top:205px;--k:#24305e" onclick="go(U().stage)"><b style="font-size:76px">🏫</b><small>Taladbangbo game</small></button>
   ${STAGES.map((n,i)=>{const [e,...t]=n.split(' ');return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}px;--k:${POS[i][2]}" onclick="go(${i})"><b>${e}</b><small>${i===6?(u.won&&lv(u)>=10?'🔴 ':'🔒 '):i<u.stage?'✅ ':i>u.stage?'🔒 ':'🔴 '}${t.join(' ')}</small></button>`}).join('')}
   <div id="hero">${PF.e[pf(u).e]}<small>${esc(dn(u))}</small></div></div>
