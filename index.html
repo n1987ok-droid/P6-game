@@ -229,7 +229,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${bigCard()}${tipCard()}${lvBtn()}${btn('🛡️ ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${bigCard()}${tipCard()}${lvBtn()}${btn('🧍 ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -644,7 +644,7 @@ admin=async function(note=''){
   const {data:rows}=await sb.from('players').select('id,name,room,data').limit(500);
   const list=rows||[];
   const reqs=list.filter(r=>r.data.req);
-  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
+  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${SEX[r.data.sex]?' · '+SEX[r.data.sex]:''}${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
   show(`<h2 id="panel">🛠️ แผงแอดมิน (ออนไลน์)</h2><div class="msg">${note}</div>
   <div class="c"><b>📩 คำขอพรีเมี่ยม (${reqs.length})</b>${reqs.map(r=>`<p>${esc(r.name)}</p><div class="grid">${btn('✅ อนุมัติ',`oDecide('${r.id}',true)`,'p')}${btn('❌ ปฏิเสธ',`oDecide('${r.id}',false)`,'d')}</div>`).join('')||'<p>ไม่มี</p>'}</div>
   <div class="c"><b>🪙 ส่งเหรียญให้ใครก็ได้</b><input id="gname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="gamt" type="number" inputmode="numeric" min="1" placeholder="จำนวนเหรียญ">${btn('🎁 ส่งเหรียญ','oGiveTo()','gold')}</div><div class="c"><b>🔑 ตั้งรหัสใหม่ให้ผู้เล่น</b><p>ดูรหัสเดิมไม่ได้ ตั้งรหัสใหม่แทนได้</p><input id="pname" placeholder="ชื่อในเกมของผู้เล่น" maxlength="16"><input id="ppw" type="password" placeholder="รหัสใหม่ 6–12 ตัว" maxlength="12">${btn('ตั้งรหัสใหม่','oResetPw()','w')}</div><div class="c"><b>🪙 แจกเหรียญให้อันดับ 1</b><input id="oamt" type="number" inputmode="numeric" min="1" value="100">${btn('🎁 แจก','oGift()','gold')}</div>
@@ -903,7 +903,7 @@ admin=async function(note=''){
   const reqs=list.filter(r=>r.data.req);
   const today=new Date().toDateString();
   const popsToday=NEWS.filter(n=>n.pop&&new Date(n.created_at).toDateString()===today).length;
-  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
+  const rowHtml=r=>`<div class="c" style="padding:6px 8px"><b>${isPremR(r)?'✅':'⬜'} ${esc(r.name)}</b>${SEX[r.data.sex]?' · '+SEX[r.data.sex]:''}${banOnR(r)?' ⛔':''}<div class="grid">${btn('แบน 3 วัน',`oBan('${r.id}',3,'ทำบัค')`,'d')}${btn('แบน 5 วัน',`oBan('${r.id}',5,'แกล้งคนอื่น')`,'d')}${banOnR(r)?btn('ปลดแบน',`oUnban('${r.id}')`,'w'):''}${isPremR(r)?'':btn('🎁 พรีเมี่ยมฟรี',`oGive('${r.id}')`,'gold')}</div></div>`;
   show(`<h2 id="panel">🛠️ แผงแอดมิน (ออนไลน์)</h2><div class="msg">${note}</div>
   <div class="c"><b>📣 ส่งประกาศ</b><input id="nw" maxlength="100" placeholder="เช่น อีเวนท์แจกเหรียญ x2 เริ่มแล้ว!"><p>แบบเด้ง วันนี้ใช้แล้ว ${popsToday}/2</p><div class="grid">${btn('📣 เด้งในเกม','oAnnounce(true)','d')}${btn('🔔 ขึ้นแค่กระดิ่ง','oAnnounce(false)','w')}</div></div>
   <div class="c"><b>📣 คนเรียกแอดมิน</b>${ch.data&&ch.data.length?ch.data.map(c=>`<p>${esc(c.name)}</p>`).join(''):'<p>ไม่มี</p>'}${btn('🧹 ล้างแชททั้งหมด','oClearChat()','w')}</div>
@@ -1313,8 +1313,8 @@ function g3Box(w,h,d,x,y,c,face=''){
   return `<div class="g3b" style="transform:translate3d(${x}px,${y}px,0)">${f(w,h,`translateZ(${d/2}px)`,1,face)}${f(w,h,`rotateY(180deg) translateZ(${d/2}px)`,.7)}${f(d,h,`rotateY(90deg) translateZ(${w/2}px)`,.85)}${f(d,h,`rotateY(-90deg) translateZ(${w/2}px)`,.85)}${f(w,d,`rotateX(90deg) translateZ(${h/2}px)`,1.12)}${f(w,d,`rotateX(-90deg) translateZ(${h/2}px)`,.6)}</div>`;
 }
 function fig3d(u){
-  const q=u.geq||{},col=(k,base)=>TIER[q[k]]?.[1]||base,skin='#f4c29a';
-  return `<div class="g3s"><div class="g3f">${g3Box(56,52,52,0,0,skin,'• ‿ •')}${q.head!=null?g3Box(62,20,58,0,-32,col('head'))+g3Box(10,14,10,0,-48,col('head')):g3Box(58,12,54,0,-30,'#4a2f1d')}${g3Box(54,62,32,0,60,col('body','#e8556a'),q.body!=null?'◆':'')}${[-39,39].map(x=>g3Box(20,56,22,x,57,col('arm',skin))).join('')}${[-14,14].map(x=>g3Box(23,48,26,x,117,col('leg','#34407a'))+g3Box(25,16,36,x,149,col('boot','#5b4636'))).join('')}</div></div>`;
+  const L=lookOf(u),q=u.geq||{},col=(k,base)=>TIER[q[k]]?.[1]||base,skin='#f4c29a';
+  return `<div class="g3s"><div class="g3f">${g3Box(56,52,52,0,0,skin,L.face[1])}${q.head!=null?g3Box(62,20,58,0,-32,col('head'))+g3Box(10,14,10,0,-48,col('head')):L.hair[1].map(b=>g3Box(...b)).join('')}${g3Box(54,62,32,0,60,col('body',L.suit[1]),q.body!=null?'◆':'')}${[-39,39].map(x=>g3Box(20,56,22,x,57,col('arm',skin))).join('')}${[-14,14].map(x=>g3Box(23,48,26,x,117,col('leg','#34407a'))+g3Box(25,16,36,x,149,col('boot','#5b4636'))).join('')}</div></div>`;
 }
 function spinFig(){
   const st=$('.g3s'),f=$('.g3f');if(!st||!f)return;let a=-25,x=null;
@@ -1323,7 +1323,7 @@ function spinFig(){
 }
 function armorScreen(note=''){
   const u=U(),own=u.gear||[],q=u.geq||{};
-  show(`${hud()}<h2>🛡️ ตัวละครและชุดเกราะ</h2>${fig3d(u)}<p><small>ลากเพื่อหมุนดูรอบตัว</small></p><div class="msg">${note}</div>${btn(`🎰 สุ่มชุดเกราะ (${GEAR_COST} 🪙)`,'gearRoll()','gold')}<p><small>โอกาสออก: ${TIER.map(t=>`${t[0]} ${t[2]}%`).join(' · ')}<br>ได้ซ้ำคืน 50 🪙</small></p>${Object.entries(SLOT).map(([k,n])=>`<div class="c"><b>${n}</b><div class="tabs">${TIER.map((t,i)=>own.includes(k+':'+i)?`<button class="w ${q[k]===i?'on':''}" style="border-color:${t[1]}" onclick="gearWear('${k}',${i})">${t[0]}</button>`:`<button class="w" style="opacity:.35">🔒 ${t[0]}</button>`).join('')}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>🛡️ ตัวละครและชุดเกราะ</h2>${fig3d(u)}${lookCard(u)}<p><small>ลากเพื่อหมุนดูรอบตัว</small></p><div class="msg">${note}</div>${btn(`🎰 สุ่มชุดเกราะ (${GEAR_COST} 🪙)`,'gearRoll()','gold')}<p><small>โอกาสออก: ${TIER.map(t=>`${t[0]} ${t[2]}%`).join(' · ')}<br>ได้ซ้ำคืน 50 🪙</small></p>${Object.entries(SLOT).map(([k,n])=>`<div class="c"><b>${n}</b><div class="tabs">${TIER.map((t,i)=>own.includes(k+':'+i)?`<button class="w ${q[k]===i?'on':''}" style="border-color:${t[1]}" onclick="gearWear('${k}',${i})">${t[0]}</button>`:`<button class="w" style="opacity:.35">🔒 ${t[0]}</button>`).join('')}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
   spinFig();
 }
 function gearRoll(){
@@ -1425,6 +1425,39 @@ admin=async function(...x){
   await panelBase(...x);
   if(isAd(U()))document.querySelector('#app .nav')?.insertAdjacentHTML('beforebegin',`<div class="c"><b>🛠️ สถานะเกม: ${gameClosed?'🔴 ปิดอยู่':'🟢 เปิดอยู่'}</b>${btn(gameClosed?'เปิดเกม':'ปิดปรับปรุง (กด 2 ครั้ง)',gameClosed?'toggleClosed(false)':"this.dataset.c?toggleClosed(true):(this.dataset.c=1,this.textContent='กดอีกครั้งเพื่อปิดเกม')",gameClosed?'p':'d')}</div>`);
 };
+
+/* ===== เลือกเพศ: ชาย / หญิง / อื่นๆ ===== */
+const HC='#4a2f1d',CAP=[58,12,54,0,-30,HC];
+const SEX={m:'ชาย',f:'หญิง',o:'อื่นๆ'};
+const LOOKS={
+ m:{hair:[['สั้น',[CAP]],['ตั้ง',[CAP,[34,14,30,0,-42,HC]]],['ปัดข้าง',[CAP,[26,16,56,-18,-30,HC]]]],
+    face:[['ยิ้ม','• ‿ •'],['เท่','▀ ‿ ▀'],['มุ่งมั่น','ò ‿ ó']],
+    suit:[['น้ำเงิน','#2f6fe0'],['แดง','#e8556a'],['ดำ','#333a4d']]},
+ f:{hair:[['ยาว',[CAP,[10,58,54,-31,0,HC],[10,58,54,31,0,HC]]],['มัดจุก',[CAP,[24,22,24,0,-46,HC]]],['ทวินเทล',[CAP,[16,40,18,-38,2,HC],[16,40,18,38,2,HC]]]],
+    face:[['ยิ้ม','• ‿ •'],['ตาหวาน','◕ ‿ ◕'],['ขยิบ','• ‿ ~']],
+    suit:[['ชมพู','#ff6fae'],['ม่วง','#8e63e6'],['ฟ้า','#38bdf8']]}};
+LOOKS.o=Object.fromEntries(['hair','face','suit'].map(k=>[k,[...LOOKS.m[k],...LOOKS.f[k].filter(x=>!LOOKS.m[k].some(y=>y[0]===x[0]))]]));
+function lookOf(u){const g=LOOKS[u.sex]||LOOKS.o,p=u.look||{};return Object.fromEntries(['hair','face','suit'].map(k=>[k,g[k][p[k]]||g[k][0]]))}
+function lookCard(u){
+  const g=LOOKS[u.sex],p=u.look||{};
+  return `<div class="c"><b>เลือกเพศของตัวละคร</b><p><small>แอดมินเห็นเพศที่เลือกได้</small></p><div class="tabs">${Object.entries(SEX).map(([k,n])=>`<button class="${u.sex===k?'gold':'w'}" onclick="setSex('${k}')">${n}</button>`).join('')}</div>${g?[['hair','ทรงผม'],['face','หน้าตา'],['suit','ชุด']].map(([k,h])=>`<p>${h}</p><div class="tabs">${g[k].map((x,i)=>`<button class="${(p[k]||0)===i?'gold':'w'}" onclick="setLook('${k}',${i})">${x[0]}</button>`).join('')}</div>`).join(''):'<p>เลือกก่อน แล้วจะได้ทรงผม หน้าตา และชุด</p>'}</div>`;
+}
+function setSex(k){const u=U(),y=scrollY;if(u.sex!==k)u.look={};u.sex=k;save();armorScreen();scrollTo(0,y)}
+function setLook(k,i){const u=U(),y=scrollY;u.look={...u.look,[k]:i};save();armorScreen();scrollTo(0,y)}
+
+/* ===== จัดหมวดแผงแอดมิน ===== */
+const ATABS=['👥 ผู้เล่น','🪙 เหรียญ','⚙️ ระบบเกม'];
+let aTab=0;
+const adminAll=admin;
+admin=async function(...x){await adminAll(...x);sortAdmin()};
+function adminItems(){return [...($('#panel')?.parentElement.children||[])].filter(e=>e.id!=='panel'&&e.id!=='atabs'&&!e.matches('.msg,.nav,h2')&&!/กลับเมนูเกม/.test(e.matches('button')?e.textContent:''))}
+function adminKind(e){const t=(e.querySelector('b')||e).textContent;return /เหรียญ|พรีเมี่ยม|ทิป|สนับสนุน|SALE/.test(t)?1:/ประกาศ|เรียกแอดมิน|แชท|สถานะเกม|บอส|หัวใจ/.test(t)?2:0}
+function sortAdmin(){
+  const h=$('#panel');if(!h)return;
+  $('#atabs')?.remove();
+  h.insertAdjacentHTML('afterend',`<div class="tabs" id="atabs">${ATABS.map((n,i)=>`<button class="${i===aTab?'gold':'w'}" onclick="aTab=${i};sortAdmin()">${n}</button>`).join('')}</div>`);
+  adminItems().forEach(e=>e.style.display=adminKind(e)===aTab?'':'none');
+}
 </script>
 </body>
 </html>
