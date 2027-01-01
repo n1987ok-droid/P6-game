@@ -100,7 +100,7 @@ main>:where(:not(.nav)){animation:in .35s ease-out backwards}@keyframes in{from{
 .cats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cats button{margin:0;padding:6px 4px;font-size:14px}
 main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
-.g3s{position:relative;height:250px;perspective:700px;touch-action:none;display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 88%,#d6293e 0 22%,transparent 23%),linear-gradient(#2b2f66,#151838);border-radius:18px;cursor:grab}
+.g3s{position:relative;height:250px;overflow:hidden;perspective:700px;touch-action:none;display:flex;justify-content:center;background:linear-gradient(#2b2f66,#151838);border-radius:18px;cursor:grab}
 .g3f{position:absolute;left:50%;width:0;height:0;top:55px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-25deg)}
 .g3b{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}.g3b i{position:absolute;display:block;left:0;top:0;border:1px solid #0003;font-style:normal}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{margin:0;min-height:48px;padding:4px;font-size:14px}
@@ -1308,22 +1308,64 @@ function fixWon(d){if(d&&Array.isArray(d.won)){d.nyw=[...new Set([...(d.nyw||[])
 const SLOT={head:'หมวก',body:'เสื้อเกราะ',arm:'ถุงแขน',leg:'สนับขา',boot:'รองเท้า'};
 const TIER=[['ผ้า','#cfd6e4',50],['เขียว','#2fbf71',28],['ฟ้า','#2f8bff',15],['ม่วง','#a45cff',5.5],['ทอง','#ffc61a',1.5]];
 const GEAR_COST=200;
-function g3Box(w,h,d,x,y,c,face=''){
-  const f=(W,H,t,b,x='')=>`<i style="width:${W}px;height:${H}px;margin:${-H/2}px 0 0 ${-W/2}px;background:${c};filter:brightness(${b});transform:${t};text-align:center;font-size:13px;line-height:${H}px;color:#222">${x}</i>`;
-  return `<div class="g3b" style="transform:translate3d(${x}px,${y}px,0)">${f(w,h,`translateZ(${d/2}px)`,1,face)}${f(w,h,`rotateY(180deg) translateZ(${d/2}px)`,.7)}${f(d,h,`rotateY(90deg) translateZ(${w/2}px)`,.85)}${f(d,h,`rotateY(-90deg) translateZ(${w/2}px)`,.85)}${f(w,d,`rotateX(90deg) translateZ(${h/2}px)`,1.12)}${f(w,d,`rotateX(-90deg) translateZ(${h/2}px)`,.6)}</div>`;
+// ตัวละครทรงมน: วาดลูกกลมและแท่งปลายมน เรียงจากไกลมาใกล้
+function fig3d(){return '<div class="g3s"><canvas id="g3c" width="400" height="500" style="width:200px;height:250px"></canvas></div>'}
+function figParts(u){
+  const L=lookOf(u),q=u.geq||{},col=(k,base)=>TIER[q[k]]?.[1]||base,skin='#f8cba6',hc='#5a3825',P=[];
+  const ball=(x,y,z,rx,c,ry=rx,bias=0)=>P.push({a:[x,y,z],rx,ry,c,bias});
+  const limb=(a,b,r,c,bias=0)=>P.push({a,b,rx:r,c,bias});
+  for(const x of [-13,13]){
+    limb([x,126,0],[x,168,0],12,col('leg','#3d4a86'),-30);ball(x,176,6,15,col('boot','#6b4a35'),10,-22);
+  }
+  limb([0,90,0],[0,120,0],25,col('body',L.suit[1]));
+  if(q.body!=null)ball(0,98,26,7,'#ffffff',7,6);
+  for(const x of [-1,1]){limb([x*27,88,0],[x*38,122,2],9,col('arm',L.suit[1]));ball(x*39,130,3,9,skin)}
+  ball(0,40,0,40,skin);
+  const h=L.hair[0],top=q.head==null;
+  // ผม
+  if(top){
+    ball(0,27,-9,42,hc,37,-4);
+    limb([-21,19,24],[0,11,33],9,hc,8);limb([0,11,33],[22,20,24],8,hc,8);
+    if(h==='ตั้ง')for(const x of [-18,0,18])limb([x,6,0],[x*1.3,-16,2],7,hc,2);
+    if(h==='ปัดข้าง')limb([22,5,28],[-30,24,30],10,hc,6);
+  }
+  if(h==='ยาว'){limb([0,40,-26],[0,92,-24],27,hc,-8);for(const x of [-36,36])limb([x,32,0],[x,80,0],10,hc)}
+  if(h==='มัดจุก')ball(0,top?-10:-22,-8,17,hc,17,top?0:9);
+  if(h==='ทวินเทล')for(const x of [-1,1]){ball(x*40,34,-4,9,'#ff5d8f');limb([x*48,38,-4],[x*56,78,-2],11,hc)}
+  // หมวกเกราะ
+  if(!top){const c=col('head');ball(0,16,-2,43,c,27,8);limb([-34,30,16],[34,30,16],4,c,14);ball(0,-13,0,8,c,11,10)}
+  // หน้า
+  const f=L.face[0],eye='#2b2233';
+  for(const x of [-14,14]){
+    if(f==='ขยิบ'&&x>0){limb([x-6,45,37],[x+6,45,37],1.8,eye,4);continue}
+    ball(x,45,37,f==='ตาหวาน'?7:4.5,eye,f==='ตาหวาน'?9:6,4);
+    if(f==='ตาหวาน')ball(x+2,42,39,2.5,'#fff',2.5,9);
+    if(f==='มุ่งมั่น')limb([x-7*Math.sign(x),36,38],[x+7*Math.sign(x),32,36],2,eye,5);
+  }
+  if(f==='เท่'){for(const x of [-14,14])ball(x,45,39,11,'#111',8,7);limb([-6,43,40],[6,43,40],1.5,'#111',8)}
+  for(const x of [-24,24])ball(x,56,31,6,'#f59aa0',4,1);
+  limb([-7,59,39],[0,63,40],1.8,'#a8434f',4);limb([0,63,40],[7,59,39],1.8,'#a8434f',4);
+  return P;
 }
-function fig3d(u){
-  const L=lookOf(u),q=u.geq||{},col=(k,base)=>TIER[q[k]]?.[1]||base,skin='#f4c29a';
-  return `<div class="g3s"><div class="g3f">${g3Box(56,52,52,0,0,skin,L.face[1])}${q.head!=null?g3Box(62,20,58,0,-32,col('head'))+g3Box(10,14,10,0,-48,col('head')):L.hair[1].map(b=>g3Box(...b)).join('')}${g3Box(54,62,32,0,60,col('body',L.suit[1]),q.body!=null?'◆':'')}${[-39,39].map(x=>g3Box(20,56,22,x,57,col('arm',skin))).join('')}${[-14,14].map(x=>g3Box(23,48,26,x,117,col('leg','#34407a'))+g3Box(25,16,36,x,149,col('boot','#5b4636'))).join('')}</div></div>`;
+function drawFig(c,a){
+  const g=c.getContext('2d'),s=Math.sin(a),k=Math.cos(a),pr=([x,y,z])=>[x*k+z*s,y,z*k-x*s];
+  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,200,250);
+  g.fillStyle='#d6293e';g.beginPath();g.ellipse(100,232,62,14,0,0,7);g.fill();
+  g.translate(100,48);g.lineCap='round';
+  figParts(U()).map(p=>{const A=pr(p.a),B=p.b&&pr(p.b);return{...p,A,B,d:(B?(A[2]+B[2])/2:A[2])+p.bias}}).sort((x,y)=>x.d-y.d).forEach(({A,B,rx,ry,c:col})=>{
+    if(B){g.strokeStyle=col;g.lineWidth=rx*2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();return}
+    g.fillStyle=col;g.beginPath();g.ellipse(A[0],A[1],rx,ry,0,0,7);g.fill();
+    if(rx>8){const gr=g.createRadialGradient(A[0]-rx*.35,A[1]-ry*.4,1,A[0],A[1],Math.max(rx,ry));gr.addColorStop(0,'#fff4');gr.addColorStop(.6,'#fff0');gr.addColorStop(1,'#0003');g.fillStyle=gr;g.fill()}
+  });
 }
 function spinFig(){
-  const st=$('.g3s'),f=$('.g3f');if(!st||!f)return;let a=-25,x=null;
+  const st=$('.g3s'),c=$('#g3c');if(!st||!c)return;let a=-.35,x=null;drawFig(c,a);
   st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointerup=st.onpointercancel=()=>x=null;
-  st.onpointermove=e=>{if(x==null)return;a+=e.clientX-x;x=e.clientX;f.style.transform=`rotateX(-8deg) rotateY(${a}deg)`};
+  st.onpointermove=e=>{if(x==null)return;a+=(e.clientX-x)/60;x=e.clientX;drawFig(c,a)};
 }
 function armorScreen(note=''){
   const u=U(),own=u.gear||[],q=u.geq||{};
-  show(`${hud()}<h2>🛡️ ตัวละครและชุดเกราะ</h2>${fig3d(u)}${lookCard(u)}<p><small>ลากเพื่อหมุนดูรอบตัว</small></p><div class="msg">${note}</div>${btn(`🎰 สุ่มชุดเกราะ (${GEAR_COST} 🪙)`,'gearRoll()','gold')}<p><small>โอกาสออก: ${TIER.map(t=>`${t[0]} ${t[2]}%`).join(' · ')}<br>ได้ซ้ำคืน 50 🪙</small></p>${Object.entries(SLOT).map(([k,n])=>`<div class="c"><b>${n}</b><div class="tabs">${TIER.map((t,i)=>own.includes(k+':'+i)?`<button class="w ${q[k]===i?'on':''}" style="border-color:${t[1]}" onclick="gearWear('${k}',${i})">${t[0]}</button>`:`<button class="w" style="opacity:.35">🔒 ${t[0]}</button>`).join('')}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>🛡️ ตัวละครและชุดเกราะ</h2>${fig3d(u)}${lookCard(u)}<p><small>ลากเพื่อหมุนดูรอบตัว</small></p><div class="msg">${note}</div>${btn(`🎰 สุ่มชุดเกราะ (${GEAR_COST} 🪙)`,'gearRoll()','gold')}<p><small>โอกาสออก: ${TIER.map(t=>`${t[0]} ${t[2]}%`).join(' · ')}<br>ได้ซ้ำคืน 50 🪙</small></p>${Object.keys(q).length?btn('🧺 ถอดชุดเกราะทั้งหมด','gearClear()','w'):''}${Object.entries(SLOT).map(([k,n])=>`<div class="c"><b>${n}</b>${q[k]!=null?btn(`❌ ถอด${n}`,`gearWear('${k}',${q[k]})`,'d'):''}<div class="tabs">${TIER.map((t,i)=>own.includes(k+':'+i)?`<button class="w ${q[k]===i?'on':''}" style="border-color:${t[1]}" onclick="gearWear('${k}',${i})">${t[0]}</button>`:`<button class="w" style="opacity:.35">🔒 ${t[0]}</button>`).join('')}</div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
   spinFig();
 }
 function gearRoll(){
@@ -1443,7 +1485,8 @@ function lookCard(u){
   return `<div class="c"><b>เลือกเพศของตัวละคร</b><p><small>แอดมินเห็นเพศที่เลือกได้</small></p><div class="tabs">${Object.entries(SEX).map(([k,n])=>`<button class="${u.sex===k?'gold':'w'}" onclick="setSex('${k}')">${n}</button>`).join('')}</div>${g?[['hair','ทรงผม'],['face','หน้าตา'],['suit','ชุด']].map(([k,h])=>`<p>${h}</p><div class="tabs">${g[k].map((x,i)=>`<button class="${(p[k]||0)===i?'gold':'w'}" onclick="setLook('${k}',${i})">${x[0]}</button>`).join('')}</div>`).join(''):'<p>เลือกก่อน แล้วจะได้ทรงผม หน้าตา และชุด</p>'}</div>`;
 }
 function setSex(k){const u=U(),y=scrollY;if(u.sex!==k)u.look={};u.sex=k;save();armorScreen();scrollTo(0,y)}
-function setLook(k,i){const u=U(),y=scrollY;u.look={...u.look,[k]:i};save();armorScreen();scrollTo(0,y)}
+function gearClear(){const u=U(),y=scrollY;u.geq={};save();armorScreen();scrollTo(0,y)}
+function setLook(k,i){const u=U(),y=scrollY;let note='';if(k==='hair'&&u.geq?.head!=null){u.geq={...u.geq};delete u.geq.head;note='ถอดหมวกให้แล้ว จะได้เห็นทรงผม'}u.look={...u.look,[k]:i};save();armorScreen(note);scrollTo(0,k==='hair'?0:y)}
 
 /* ===== จัดหมวดแผงแอดมิน ===== */
 const ATABS=['👥 ผู้เล่น','🪙 เหรียญ','⚙️ ระบบเกม'];
