@@ -119,6 +119,17 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
 @keyframes xspin{to{transform:rotate(360deg)}}
 @keyframes xglow{from{opacity:.35}to{opacity:1}}
 @keyframes xspace{to{background-position:520px 780px,-380px 190px,256px 0,center}}
+@media (orientation:landscape) and (min-width:560px){
+body.wide main{max-width:900px;padding-left:calc(92px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));padding-bottom:16px!important}
+body.wide .nav{right:auto;top:0;width:76px;flex-direction:column;justify-content:space-around;border-top:0;border-right:3px solid var(--ink);padding-left:env(safe-area-inset-left,0px)}
+body.wide main:has(.map){columns:2;column-gap:14px}
+body.wide main:has(.map)>*{break-inside:avoid}
+body.wide .map{height:420px;margin:0 0 10px}
+body.wide .grid,body.wide .sgrid{grid-template-columns:repeat(4,1fr)}
+body.wide .cats{grid-template-columns:repeat(5,1fr)!important}
+body.wide .tabs{grid-template-columns:repeat(6,1fr)}
+body.wide .g3s{height:230px}
+}
 </style>
 </head>
 <body>
@@ -1556,6 +1567,11 @@ storeScreen=function(note){
   if(shopOpen()&&!ringsListed){ringsListed=true;for(const [k,v] of Object.entries(RINGS))SHOP.push([k,v[1]])}
   storeBefore(note);
 };
+
+/* ===== โหมดแนวนอน: เปิด 5 ก.พ. (แอดมินเห็นก่อน) ===== */
+function wideCheck(){const on=Date.now()>=BIG_AT||!!(me&&U()&&isAd(U()));if(document.body.classList.contains('wide')!==on)document.body.classList.toggle('wide',on)}
+new MutationObserver(wideCheck).observe(document.getElementById('app'),{childList:true});
+wideCheck();
 </script>
 </body>
 </html>
