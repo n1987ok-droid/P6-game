@@ -130,6 +130,9 @@ body.wide .cats{grid-template-columns:repeat(5,1fr)!important}
 body.wide .tabs{grid-template-columns:repeat(6,1fr)}
 body.wide .g3s{height:230px}
 }
+.nm-stardust{background-image:linear-gradient(90deg,#6d28d9,#f472b6,#fbbf24,#38bdf8,#6d28d9)}
+.ring-star1::before{background:conic-gradient(#ffd60a,#fff,#b16cff,#3ee8ff,#ffd60a)}
+.ring-star1::after{inset:-13px;background:radial-gradient(circle at 50% 5px,#fff 0 3px,#ffd60a 4px,#0000 6px);box-shadow:0 0 12px 2px #ffd60a88}
 </style>
 </head>
 <body>
@@ -255,7 +258,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${bigCard()}${tipCard()}${lvBtn()}${btn('🧍 ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${spOpen()?btn(`⭐ Star Pass ซีซัน 1 (${spOf(U()).stars} ⭐)`,'passScreen()','gold'):''}${bigCard()}${tipCard()}${lvBtn()}${btn('🧍 ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -613,6 +616,7 @@ async function push(){
   fixWon(l);fixWon(u);fixWon(s);
   l.won=u.won=!!(l.won||s.won);l.nyw=u.nyw=[...new Set([...(l.nyw||[]),...(s.nyw||[])])];
   l.nyb2=u.nyb2=!!(l.nyb2||s.nyb2);
+  if(l.sp||s.sp)l.sp=u.sp={stars:Math.max(l.sp?.stars||0,s.sp?.stars||0),got:[...new Set([...(l.sp?.got||[]),...(s.sp?.got||[])])]};
   if((s.xr||0)>(l.xr||0)){l.xp=u.xp=s.xp;l.xr=u.xr=s.xr} // แอดมินรีเซ็ตเลเวล
   l.gear=u.gear=[...new Set([...(l.gear||[]),...(s.gear||[])])];
   if(s.decided&&l.req&&s.decided.at===l.req.at)delete l.req;
@@ -1033,7 +1037,7 @@ syncOwned=async function(){
   const {data}=await sb.from('owned').select('item').eq('player_id',myId);
   if(!data)return;
   u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];u.own=data.map(r=>r.item).filter(k=>XI[k]);
-  u.pets=data.filter(r=>r.item.startsWith('pet:')).map(r=>r.item.slice(4)).filter(k=>PETS[k]);
+  u.pets=data.filter(r=>r.item.startsWith('pet:')).map(r=>r.item.slice(4)).filter(k=>PETS[k]).concat(spPet(u));
 };
 box=function(note=''){
   show(hud()+`<div class="c lux"><h2>🎰 ตู้สุ่ม</h2><div id="reel" style="font-size:52px">🎁</div><div class="msg">${note}</div>${btn('🖼️ สุ่มกรอบ (100 🪙)','draw()','gold')}${btn(`🐾 สุ่มสัตว์เลี้ยง (${PET_COST} 🪙)`,'petRoll()','d')}</div>${Date.now()<NY_END?btn('🎆 ตู้ปีใหม่','gacha()','d'):''}${btn('กลับหมู่บ้าน','menu()','w')}`);
@@ -1050,7 +1054,7 @@ async function petRoll(){
 storeScreen=function(note=''){
   const u=U(),own=u.fr||[],pets=u.pets||[];
   const fr=SHOP.filter(x=>FR[x[0]]).map(([k,p])=>`<div class="c" style="padding:6px 8px"><b>${FR[k][3]} ${FR[k][0]}</b> · ${p} 🪙<div class="grid">${own.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyFrame('${k}')`,'gold')}</div></div>`).join('');
-  const pt=Object.entries(PETS).map(([k,v])=>`<div class="c" style="padding:6px 8px"><b>${v.e} ${v.n}</b> · ${v.price} 🪙<br><small>บัฟ: ${v.buff}</small><div class="grid">${pets.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyPet('${k}')`,'gold')}</div></div>`).join('');
+  const pt=Object.entries(PETS).filter(([,v])=>v.price).map(([k,v])=>`<div class="c" style="padding:6px 8px"><b>${v.e} ${v.n}</b> · ${v.price} 🪙<br><small>บัฟ: ${v.buff}</small><div class="grid">${pets.includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyPet('${k}')`,'gold')}</div></div>`).join('');
   show(`${hud()}<h2>🛍️ ร้านค้า</h2><div class="msg">${note}</div><h3>🖼️ กรอบ</h3>${fr}<h3>🐾 สัตว์เลี้ยง</h3>${pt}${xShop()}${btn('กลับหมู่บ้าน','menu()','w')}`);
 };
 async function buyPet(k){
@@ -1073,7 +1077,7 @@ syncOwned=async function(){
   if(!data)return;
   u.fr=[...new Set([...(u.fr||[]),...data.filter(r=>r.item.startsWith('frame:')).map(r=>r.item.slice(6)).filter(k=>FR[k])])];u.own=data.map(r=>r.item).filter(k=>XI[k]);
   const pets=data.filter(r=>r.item.startsWith('pet:')&&PETS[r.item.slice(4)]);
-  u.pets=pets.map(r=>r.item.slice(4));
+  u.pets=pets.map(r=>r.item.slice(4)).concat(spPet(u));
   u.petNames=Object.fromEntries(pets.filter(r=>r.nick).map(r=>[r.item.slice(4),r.nick]));
 };
 function petLabel(k){const u=U();return `${PETS[k].e} ${(u.petNames||{})[k]||PETS[k].n}`}
@@ -1174,7 +1178,7 @@ function exDone(){
   (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉 ${m}`);
 }
 
-function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>(!x[3]||Date.now()<x[3])&&(!x[4]||shopOpen())).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.nyw||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>x[2]&&(!x[3]||Date.now()<x[3])&&(!x[4]||shopOpen())).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.nyw||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
 async function buyX(k){
   await walletSync();
   const {error}=await sb.rpc('buy_item',{item_key:k});
@@ -1205,7 +1209,7 @@ let wkBusy=false;
 async function claimWeek(i){
   const u=U(),x=wq(u),[,f,goal,c]=WQ[i];if(wkBusy||x.got[i]||f(x)<goal)return;wkBusy=true;
   u.coins=(u.coins||0)+c;const ok=await walletSync();
-  if(ok){wq(U()).got[i]=1;save();party(30)}
+  if(ok){wq(U()).got[i]=1;if(i===2)addStar(50);save();party(30)}
   wkBusy=false;weekScreen(ok?`ได้รับ ${c} 🪙 🎉`:'รับไม่สำเร็จ ลองใหม่');
 }
 
@@ -1233,7 +1237,7 @@ let D=null;
 const petE=()=>PETS[U().pet]?.e||'🥚';
 function duelMenu(note=''){
   duelQuit();
-  show(`${hud()}<h2>⚔️ ดวลสัตว์เลี้ยง</h2><p>ตอบถูกสัตว์เลี้ยงจะโจมตี ตอบเร็วกว่าตีแรงขึ้น</p><p style="font-size:48px">${petE()}</p><div class="msg">${note}</div>${btn('สร้างห้องดวล',"duelJoin(String(1000+(Math.random()*9000|0)),true)",'p')}<input id="dc" inputmode="numeric" maxlength="4" placeholder="รหัสดวล 4 หลักจากเพื่อน">${btn('เข้าดวล',"duelCode()",'gold')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+  show(`${hud()}<h2>⚔️ ดวลสัตว์เลี้ยง</h2><p>ตอบถูกสัตว์เลี้ยงจะโจมตี ตอบเร็วกว่าตีแรงขึ้น</p><p style="font-size:48px">${petE()}</p>${rankCard()}<div class="msg">${note}</div>${btn('สร้างห้องดวล',"duelJoin(String(1000+(Math.random()*9000|0)),true)",'p')}<input id="dc" inputmode="numeric" maxlength="4" placeholder="รหัสดวล 4 หลักจากเพื่อน">${btn('เข้าดวล',"duelCode()",'gold')}${btn('กลับหมู่บ้าน','menu()','w')}`);
 }
 function duelCode(){const c=$('#dc').value.trim();/^\d{4}$/.test(c)?duelJoin(c,false):duelMenu('ใส่รหัส 4 หลักก่อนนะ')}
 function duelBeat(){const d=D;if(!d||d.host||d.over)return;clearTimeout(d.wait);d.wait=setTimeout(()=>{if(D===d&&!d.over)duelEnd('ขาดการเชื่อมต่อกับเพื่อน')},22000)}
@@ -1297,11 +1301,12 @@ function duelResult(m){
   beep(m.hit[k]>0);
   if(!m.end)return show(`<div id="duel">${duelBars()}<div class="msg">${msg}</div></div>`);
   const a=m.hp[k],b=m.hp[1-k];
+  const rk=rankMatch(a,b);
   if(a>b){
     const u=U(),x=qd(u);let t='คุณชนะ 🏆';
-    if((x.duel||0)<5){x.duel=(x.duel||0)+1;u.coins=(u.coins||0)+20;t+=' +20 🪙';save()}
-    party(30);duelEnd(t);
-  }else duelEnd(a<b?'แพ้รอบนี้ ลองใหม่นะ':'เสมอกัน 🤝');
+    if((x.duel||0)<5){x.duel=(x.duel||0)+1;u.coins=(u.coins||0)+20;t+=' +20 🪙';addStar(10);save()}
+    party(30);duelEnd(t+rk);
+  }else duelEnd((a<b?'แพ้รอบนี้ ลองใหม่นะ':'เสมอกัน 🤝')+rk);
 }
 function duelEnd(t){
   const d=D;if(!d||d.over)return;d.over=true;clearTimeout(d.wait);
@@ -1421,7 +1426,7 @@ function pickTab(i){const y=scrollY;pTab=i;editProfile();scrollTo(0,y)}
 /* ===== ดรอปจบด่าน: เป็นจำนวนเต็มสิบ ===== */
 function loot(){
   const u=U(),c=10*(2+(Math.random()*5|0)),x=10*(2+(Math.random()*4|0)),before=lv(u);
-  u.coins=(u.coins||0)+c;u.xp=(u.xp??u.best??0)+x;
+  u.coins=(u.coins||0)+c;u.xp=(u.xp??u.best??0)+x;addStar(10);
   return `ดรอป +${x} XP +${c} 🪙${lv(u)>before?' 🆙 เลเวลอัป!':''}`;
 }
 /* ===== บอสคืนข้ามปี: เลือดรวมอยู่ที่เซิร์ฟเวอร์ ===== */
@@ -1534,8 +1539,8 @@ let shopTab='frame',shopSel=null;
 const oldStore=storeScreen,shopOpen=()=>Date.now()>=BIG_AT||isAd(U());
 function goods(t,u){
   if(t==='frame')return SHOP.filter(x=>FR[x[0]]).map(([k,p])=>({k,n:FR[k][0],price:p,icon:`<i style="width:44px;height:44px;border-radius:50%;border:6px solid ${FR[k][2]};display:flex;align-items:center;justify-content:center;font-size:18px;font-style:normal">${FR[k][3]||''}</i>`,has:(u.fr||[]).includes(k),buy:`buyFrame('${k}')`}));
-  if(t==='pet')return Object.entries(PETS).map(([k,v])=>({k,n:v.n,price:v.price,icon:v.e,has:(u.pets||[]).includes(k),buy:`buyPet('${k}')`,info:'บัฟ: '+v.buff}));
-  return Object.entries(XI).filter(([k,x])=>k.startsWith(t+':')&&(!x[3]||Date.now()<x[3])).map(([k,x])=>({k,n:x[0],price:x[2],icon:t==='emoji'?x[1]:'',bg:t==='banner'?x[1]:'',nc:t==='color'?x[1]:'',has:[...(u.own||[]),...(u.nyw||[])].includes(k),buy:`buyX('${k}')`}));
+  if(t==='pet')return Object.entries(PETS).filter(([,v])=>v.price).map(([k,v])=>({k,n:v.n,price:v.price,icon:v.e,has:(u.pets||[]).includes(k),buy:`buyPet('${k}')`,info:'บัฟ: '+v.buff}));
+  return Object.entries(XI).filter(([k,x])=>k.startsWith(t+':')&&x[2]&&(!x[3]||Date.now()<x[3])).map(([k,x])=>({k,n:x[0],price:x[2],icon:t==='emoji'?x[1]:'',bg:t==='banner'?x[1]:'',nc:t==='color'?x[1]:'',has:[...(u.own||[]),...(u.nyw||[])].includes(k),buy:`buyX('${k}')`}));
 }
 function shopPreview(u,x){
   const t=shopTab,p={...pf(u)},v={...u};
@@ -1572,6 +1577,97 @@ storeScreen=function(note){
 function wideCheck(){const on=Date.now()>=BIG_AT||!!(me&&U()&&isAd(U()));if(document.body.classList.contains('wide')!==on)document.body.classList.toggle('wide',on)}
 new MutationObserver(wideCheck).observe(document.getElementById('app'),{childList:true});
 wideCheck();
+
+/* ===== Star Pass ซีซัน 1: 5 ก.พ. - 5 มี.ค. 2027 (แอดมินเห็นก่อน) ===== */
+const SP_END=Date.parse('2027-03-06T00:00:00+07:00'),SP_STEP=50,SP_MAX=20;
+const spOpen=()=>Date.now()<SP_END&&(Date.now()>=BIG_AT||!!(me&&isAd(U())));
+const spOf=u=>u.sp||{stars:0,got:[]};
+function spPet(u){return spOf(u).got.includes('p20')?['unicorn']:[]}
+function addStar(n){if(!spOpen())return;const u=U(),x=spOf(u);u.sp={stars:Math.min(x.stars+n,SP_STEP*SP_MAX),got:x.got}}
+PETS.unicorn={n:'ยูนิคอร์นดวงดาว',e:'🦄',price:0,buff:'ของสะสม Star Pass'};
+FR.star1=['กรอบ Star S1',9,'transparent','🌟'];
+XI['emoji:sp1']=['ดาวตก S1','🌠',0];
+XI['banner:sp1']=['กาแล็กซีดาว S1','radial-gradient(circle at 20% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#ffd60a 0 3px,transparent 4px),radial-gradient(circle at 45% 80%,#7de3ff 0 2px,transparent 3px),linear-gradient(120deg,#0b0f3b,#5b2a9e,#d6458b);background-size:90px 90px,130px 130px,70px 70px,200% 200%;animation:xbg 5s ease-in-out infinite alternate',0];
+XI['color:sp1']=['ชื่อแสงดาว','stardust',0];
+const SP_LIM={f5:['อิโมจิ 🌠 ดาวตก','emoji:sp1'],f10:['แบนเนอร์กาแล็กซีดาว','banner:sp1'],p15:['สีชื่อแสงดาว','color:sp1'],f20:['กรอบวงแหวน Star S1','fr'],p20:['สัตว์เลี้ยง 🦄 ดวงดาว','pet']};
+const spCoins=id=>(id[0]==='p'?100:50)+ +id.slice(1)*10;
+function passScreen(note=''){
+  if(!spOpen())return menu();
+  const u=U(),x=spOf(u),tier=Math.floor(x.stars/SP_STEP);
+  const cell=(id,n)=>{const name=SP_LIM[id]?'✨ '+SP_LIM[id][0]:spCoins(id)+' 🪙',prem=id[0]==='p';
+    return x.got.includes(id)?`<button class="w">✅ ${name}</button>`:n>tier?`<button class="w" style="opacity:.5">🔒 ${name}</button>`:prem&&!isP(u)?`<button class="w" style="opacity:.5">👑 ${name}</button>`:btn(name,`claimPass('${id}')`,SP_LIM[id]?'gold':'p')};
+  show(`${hud()}<h2>⭐ Star Pass ซีซัน 1</h2>${Date.now()<BIG_AT?'<p><small>👀 โหมดทดสอบ: เฉพาะแอดมินจนถึง 5 ก.พ.</small></p>':''}<p>ขั้น ${tier}/${SP_MAX} · ${x.stars} ⭐ · ถึง 5 มี.ค.<br><small>จบด่าน +10 · ชนะดวล +10 (วันละ 5) · เควสสัปดาห์ครบ +50</small></p><div class="msg">${note}</div>${Array.from({length:SP_MAX},(_,i)=>i+1).map(n=>`<div class="c"><b>ขั้น ${n}</b><div class="grid"><div><small>ฟรี</small>${cell('f'+n,n)}</div><div><small>👑 พรีเมี่ยม</small>${cell('p'+n,n)}</div></div></div>`).join('')}${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+let spBusy=false;
+async function claimPass(id){
+  const u=U(),x=spOf(u),n=+id.slice(1),y=scrollY;
+  if(spBusy||!spOpen()||x.got.includes(id)||x.stars<n*SP_STEP||(id[0]==='p'&&!isP(u)))return;
+  spBusy=true;const lim=SP_LIM[id];
+  if(!lim){u.coins=(u.coins||0)+spCoins(id);if(!await walletSync()){spBusy=false;return passScreen('รับไม่สำเร็จ ลองใหม่')}}
+  else if(lim[1]==='fr')u.fr=[...(u.fr||[]),'star1'];
+  else if(lim[1]==='pet')u.pets=[...(u.pets||[]),'unicorn'];
+  else u.nyw=[...(u.nyw||[]),lim[1]];
+  const z=spOf(U());U().sp={stars:z.stars,got:[...z.got,id]};
+  save();party(20);spBusy=false;passScreen(`ได้ ${lim?lim[0]:spCoins(id)+' 🪙'} แล้ว 🎉`);scrollTo(0,y);
+}
+
+/* ===== คำถามเพิ่ม ===== */
+const moreQ=(n,t)=>EX.find(e=>e.n===n)?.q.push(...bank(t));
+moreQ('พืชและสัตว์',`สัตว์ใดเป็นสัตว์เลื้อยคลาน?|เต่า|กบ|ปลาทู|ค้างคาว
+ค้างคาวจัดเป็นสัตว์ประเภทใด?|สัตว์เลี้ยงลูกด้วยนม|นก|สัตว์เลื้อยคลาน|แมลง
+ลำต้นของพืชมีหน้าที่สำคัญคืออะไร?|ลำเลียงน้ำและอาหาร|สร้างละอองเรณู|ดูดน้ำจากดิน|ล่อแมลง
+ปลาหายใจโดยใช้อวัยวะใด?|เหงือก|ปอด|ผิวหนังเท่านั้น|จมูก
+แมงมุมมีกี่ขา?|8|6|4|10`);
+moreQ('สารและพลังงาน',`น้ำเดือดที่ประมาณกี่องศาเซลเซียส (ระดับน้ำทะเล)?|100|0|50|200
+น้ำบริสุทธิ์กลายเป็นน้ำแข็งที่กี่องศาเซลเซียส?|0|10|100|-100
+แหล่งพลังงานความร้อนและแสงที่สำคัญที่สุดของโลกคือ?|ดวงอาทิตย์|ดวงจันทร์|ไฟฟ้า|ถ่านไม้
+วัสดุใดเป็นฉนวนไฟฟ้า?|ยาง|เหล็ก|อะลูมิเนียม|ทองแดง
+เสียงเกิดจากอะไร?|การสั่นของวัตถุ|แสงตกกระทบ|น้ำระเหย|แรงแม่เหล็ก`);
+moreQ('โลกและอวกาศ',`ดาวเคราะห์ที่มีฉายาว่าดาวแดงคือ?|ดาวอังคาร|ดาวพุธ|ดาวเสาร์|ดาวยูเรนัส
+ระบบสุริยะมีดาวเคราะห์กี่ดวง?|8|7|9|10
+กลางวันกลางคืนเกิดจากอะไร?|โลกหมุนรอบตัวเอง|ดวงอาทิตย์ดับ|ดวงจันทร์บังแสง|เมฆบังท้องฟ้า
+โลกโคจรรอบดวงอาทิตย์หนึ่งรอบใช้เวลาประมาณ?|1 ปี|1 วัน|1 เดือน|10 ปี
+ดาวเคราะห์ที่เห็นวงแหวนชัดเจนที่สุดคือ?|ดาวเสาร์|ดาวศุกร์|ดาวพุธ|ดาวอังคาร`);
+moreQ('ชนิดของคำ',`ข้อใดเป็นคำวิเศษณ์?|ช้าๆ|เก้าอี้|อ่าน|เธอ
+ข้อใดเป็นคำสันธาน?|เพราะ|ปลา|ร้องเพลง|สีแดง
+"นกบินสูง" คำว่า "บิน" เป็นคำชนิดใด?|คำกริยา|คำนาม|คำวิเศษณ์|คำบุพบท
+ข้อใดเป็นคำนามเฉพาะ?|จังหวัดน่าน|จังหวัด|แม่น้ำ|โรงเรียน
+"เขาไปตลาด" คำว่า "เขา" เป็นคำชนิดใด?|คำสรรพนาม|คำกริยา|คำอุทาน|คำสันธาน`);
+moreQ('สำนวนไทย',`"จับปลาสองมือ" หมายถึง?|ทำสองอย่างพร้อมกันจนไม่สำเร็จ|เป็นคนขยัน|จับปลาเก่ง|ช่วยเหลือผู้อื่น
+"ปิดทองหลังพระ" หมายถึง?|ทำดีโดยไม่มีใครเห็น|ชอบทำบุญ|ซ่อมพระพุทธรูป|ทำดีเพื่อชื่อเสียง
+"ช้าๆ ได้พร้าเล่มงาม" หมายถึง?|ค่อยๆ ทำจะได้ผลดี|ทำงานช้าไม่ดี|ตีมีดต้องใจเย็นเท่านั้น|รีบทำจะสำเร็จ
+"ชี้โพรงให้กระรอก" หมายถึง?|แนะทางให้คนทำไม่ดี|สอนหนังสือ|รักสัตว์|บอกทางคนหลง
+"เข็นครกขึ้นภูเขา" หมายถึง?|ทำงานที่ยากมาก|ออกกำลังกาย|ทำอาหาร|เดินทางท่องเที่ยว`);
+moreQ('Animals',`"ลิง" ภาษาอังกฤษคือ?|monkey|donkey|turkey|sheep
+A baby cat is called a ___.|kitten|puppy|chick|foal
+"ปลาวาฬ" ภาษาอังกฤษคือ?|whale|shark|dolphin|seal
+Which animal says "moo"?|cow|duck|cat|horse
+"ผีเสื้อ" ภาษาอังกฤษคือ?|butterfly|dragonfly|bee|ladybug`);
+moreQ('Grammar',`We ___ happy today.|are|is|am|be
+He ___ to school every day.|goes|go|going|gone
+Look! The baby ___.|is sleeping|sleep|slept|sleeps yesterday
+There are three ___ on the table.|boxes|box|boxs|boxies
+___ is your name?|What|Where|When|Who`);
+moreQ('ประเทศไทย',`แม่น้ำสายสำคัญที่ไหลผ่านกรุงเทพฯ คือ?|แม่น้ำเจ้าพระยา|แม่น้ำโขง|แม่น้ำสาละวิน|แม่น้ำมูล
+ดอกไม้ประจำชาติไทยคือ?|ดอกราชพฤกษ์|ดอกกุหลาบ|ดอกบัวตอง|ดอกทานตะวัน
+สัตว์ประจำชาติไทยคือ?|ช้างไทย|เสือโคร่ง|ควาย|นกยูง
+จังหวัดเชียงใหม่อยู่ภาคใด?|ภาคเหนือ|ภาคใต้|ภาคกลาง|ภาคตะวันออก
+ประเพณีลอยกระทงจัดในวันใด?|วันเพ็ญเดือน 12|วันเพ็ญเดือน 6|13 เมษายน|1 มกราคม`);
+moreQ('อาเซียนและโลก',`เมืองหลวงของญี่ปุ่นคือ?|โตเกียว|โซล|ปักกิ่ง|โอซาก้า
+ประเทศใดมีพรมแดนติดกับไทย?|มาเลเซีย|เวียดนาม|ฟิลิปปินส์|อินโดนีเซีย
+เมืองหลวงของกัมพูชาคือ?|พนมเปญ|เสียมราฐ|เวียงจันทน์|ฮานอย
+เส้นศูนย์สูตรอยู่ที่ละติจูดเท่าใด?|0 องศา|90 องศา|45 องศา|180 องศา
+ทวีปที่หนาวที่สุดคือ?|แอนตาร์กติกา|ยุโรป|เอเชีย|อเมริกาเหนือ`);
+/* ===== แรงค์จากการดวล ===== */
+const RANKS=[[0,'🥉 ทองแดง'],[100,'🥈 เงิน'],[250,'🥇 ทอง'],[450,'💠 แพลตินัม'],[700,'💎 เพชร'],[1000,'👑 ตำนาน']];
+const rankName=v=>[...RANKS].reverse().find(r=>v>=r[0])[1];
+function rankCard(){const v=U().rp||0,next=RANKS.find(r=>r[0]>v);return `<div class="c"><b>แรงค์: ${rankName(v)}</b><br>${v} แต้ม${next?` · อีก ${next[0]-v} ถึง ${next[1]}`:''}<br><small>ชนะ +25 · แพ้ -10 · นับวันละ 10 ครั้ง</small></div>`}
+function rankMatch(a,b){
+  if(a===b)return '';const u=U(),x=qd(u);if((x.rk||0)>=10)return ' · วันนี้ครบ 10 ครั้งแล้ว แต้มแรงค์ไม่เปลี่ยน';
+  x.rk=(x.rk||0)+1;const old=u.rp||0;u.rp=Math.max(0,old+(a>b?25:-10));save();
+  const d=u.rp-old;return ` · แรงค์ ${d>=0?'+':''}${d}`+(rankName(u.rp)!==rankName(old)?` → ${rankName(u.rp)}`:'');
+}
+CATS.push(['🎖️ แรงค์',u=>u.rp||0,v=>rankName(v)+' '+v]);
 </script>
 </body>
 </html>
