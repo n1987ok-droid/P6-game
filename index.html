@@ -133,6 +133,11 @@ body.wide .g3s{height:230px}
 .nm-stardust{background-image:linear-gradient(90deg,#6d28d9,#f472b6,#fbbf24,#38bdf8,#6d28d9)}
 .ring-star1::before{background:conic-gradient(#ffd60a,#fff,#b16cff,#3ee8ff,#ffd60a)}
 .ring-star1::after{inset:-13px;background:radial-gradient(circle at 50% 5px,#fff 0 3px,#ffd60a 4px,#0000 6px);box-shadow:0 0 12px 2px #ffd60a88}
+.cxb{display:grid;grid-template-columns:repeat(8,1fr);max-width:400px;margin:8px auto;border:3px solid var(--ink)}
+.cxb button{aspect-ratio:1;width:100%;min-height:0!important;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;font-size:min(9vw,34px);line-height:1;position:relative}
+.cxb .lt{background:#f0d9b5}.cxb .dk{background:#a87752}.cxb .sel{background:#7fd68a}
+.cxb .dot::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#0a7d32aa}
+.wp{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.bp{color:#151515}
 </style>
 </head>
 <body>
@@ -258,7 +263,7 @@ function menu(){
   ${onlineBox()}${saleTag()}${btn(isP(u)?`👑 พรีเมี่ยมเหลืออีก ${Math.ceil((u.prem-Date.now())/864e5)} วัน`:`👑 สมัครพรีเมี่ยม ${price()} เหรียญ`,'shop()','gold')}
   ${isP(u)?btn(qd(u).secret?'🚪 ห้องบอสลับ (ไม่เกิดใหม่แล้ว)':'🚪 ห้องบอสลับ','secret()','p'):''}
   <div class="c"><b>📋 เควสประจำวัน</b><br>${qd(u).got.login?'✅':'⬜'} เข้าเกม +5<br>${qd(u).got.right?'✅':'⬜'} ตอบถูก ${Math.min(qd(u).right,10)}/10 +10<br>${qd(u).got.boss?'✅':'⬜'} ชนะบอส 1 ตัว +15</div>
-  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${spOpen()?btn(`⭐ Star Pass ซีซัน 1 (${spOf(U()).stars} ⭐)`,'passScreen()','gold'):''}${bigCard()}${tipCard()}${lvBtn()}${btn('🧍 ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
+  ${(me===ADMIN.name||isAdm)?btn('🛠️ แผงควบคุม (แอดมิน)','admin()','d'):''}${btn(`📬 กล่องจดหมาย${waiting(u)?' 🔴 '+waiting(u):''}`,'mailScreen()','p')}${btn('💬 แชท','chat()','p')}${snowOn()?btn('🎆 ปีศาจนับถอยหลัง (ถึง 31 ม.ค. 12:00)','snowStart()','d'):''}${nyShow()?btn('🐲 บอสคืนข้ามปี','nyStart()','d'):''}${chestBtn()}${spOpen()?btn(`⭐ Star Pass ซีซัน 1 (${spOf(U()).stars} ⭐)`,'passScreen()','gold'):''}${bigCard()}${tipCard()}${lvBtn()}${btn('🧍 ตัวละคร 3D และชุดเกราะ','armorScreen()','p')}${btn('⚔️ ดวลสัตว์เลี้ยง 1 ต่อ 1','duelMenu()','d')}${btn('♟️ หมากรุก','chessMenu()','w')}${btn(`📝 ทบทวนข้อที่ผิด (${(U().miss||[]).length})`,'review()','p')}${btn('🗓️ เควสประจำสัปดาห์','weekScreen()','p')}${btn('📖 เลือกวิชาและบท','exScreen()','p')}${btn('🎯 มินิเกม','mini()','p')}${btn('🛍️ ร้านค้า','storeScreen()','gold')}${isAdm||me===ADMIN.name?'':btn('💸 โอนเหรียญให้แอดมิน','tipScreen()','w')}<div class="grid">${soundBtn()}${btn('เริ่มเกมใหม่','restart()','w')}</div>${btn('📜 กฎเซิร์ฟเวอร์','rules()','w')}${btn('ออกจากระบบ','home()','w')}`);
 }
 let walking=false;
 function go(i){if(i===6)return goOnet();
@@ -616,6 +621,8 @@ async function push(){
   fixWon(l);fixWon(u);fixWon(s);
   l.won=u.won=!!(l.won||s.won);l.nyw=u.nyw=[...new Set([...(l.nyw||[]),...(s.nyw||[])])];
   l.nyb2=u.nyb2=!!(l.nyb2||s.nyb2);
+  l.chess=u.chess=Math.max(l.chess||0,s.chess||0);
+  l.lastAt=u.lastAt=Date.now();
   if(l.sp||s.sp)l.sp=u.sp={stars:Math.max(l.sp?.stars||0,s.sp?.stars||0),got:[...new Set([...(l.sp?.got||[]),...(s.sp?.got||[])])]};
   if((s.xr||0)>(l.xr||0)){l.xp=u.xp=s.xp;l.xr=u.xr=s.xr} // แอดมินรีเซ็ตเลเวล
   l.gear=u.gear=[...new Set([...(l.gear||[]),...(s.gear||[])])];
@@ -1668,6 +1675,114 @@ function rankMatch(a,b){
   const d=u.rp-old;return ` · แรงค์ ${d>=0?'+':''}${d}`+(rankName(u.rp)!==rankName(old)?` → ${rankName(u.rp)}`:'');
 }
 CATS.push(['🎖️ แรงค์',u=>u.rp||0,v=>rankName(v)+' '+v]);
+/* ===== หมากรุกสากล ===== */
+const cxStart=()=>({b:[...'rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'],w:true,c:'KQkq',ep:-1});
+const cxW=p=>p!=='.'&&p===p.toUpperCase(),cxMine=(p,w)=>p!=='.'&&cxW(p)===w;
+const DIRS={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};
+DIRS.q=DIRS.k=[...DIRS.b,...DIRS.r];
+const cxAt=(i,dx,dy)=>{const x=(i&7)+dx,y=(i>>3)+dy;return x<0||x>7||y<0||y>7?-1:y*8+x};
+function cxAttacked(b,sq,byW){
+  const is=(j,set)=>j>=0&&cxMine(b[j],byW)&&set.includes(b[j].toLowerCase()),py=byW?1:-1;
+  if(is(cxAt(sq,1,py),'p')||is(cxAt(sq,-1,py),'p'))return true;
+  if(DIRS.n.some(d=>is(cxAt(sq,...d),'n'))||DIRS.k.some(d=>is(cxAt(sq,...d),'k')))return true;
+  return [['b','bq'],['r','rq']].some(([t,set])=>DIRS[t].some(([dx,dy])=>{let j=cxAt(sq,dx,dy);while(j>=0&&b[j]==='.')j=cxAt(j,dx,dy);return is(j,set)}));
+}
+function cxPseudo(s){
+  const {b,w}=s,M=[];
+  for(let i=0;i<64;i++){
+    if(!cxMine(b[i],w))continue;const t=b[i].toLowerCase();
+    if(t==='p'){
+      const dy=w?-1:1,one=cxAt(i,0,dy);
+      if(one>=0&&b[one]==='.'){M.push([i,one]);const two=cxAt(i,0,2*dy);if((i>>3)===(w?6:1)&&b[two]==='.')M.push([i,two])}
+      for(const dx of [-1,1]){const j=cxAt(i,dx,dy);if(j>=0&&(cxMine(b[j],!w)||j===s.ep))M.push([i,j])}
+      continue;
+    }
+    const slide='brq'.includes(t);
+    for(const [dx,dy] of DIRS[t]){let j=cxAt(i,dx,dy);while(j>=0&&!cxMine(b[j],w)){M.push([i,j]);if(!slide||b[j]!=='.')break;j=cxAt(j,dx,dy)}}
+    if(t==='k'&&i===(w?60:4)&&!cxAttacked(b,i,!w)){
+      if(s.c.includes(w?'K':'k')&&b[i+1]==='.'&&b[i+2]==='.'&&!cxAttacked(b,i+1,!w))M.push([i,i+2]);
+      if(s.c.includes(w?'Q':'q')&&b[i-1]==='.'&&b[i-2]==='.'&&b[i-3]==='.'&&!cxAttacked(b,i-1,!w))M.push([i,i-2]);
+    }
+  }
+  return M;
+}
+function cxMove(s,[f,t]){
+  const b=s.b.slice(),p=b[f],low=p.toLowerCase();let ep=-1,c=s.c;
+  b[t]=p;b[f]='.';
+  if(low==='p'){
+    if(t===s.ep)b[t+(s.w?8:-8)]='.';
+    if(Math.abs(t-f)===16)ep=(f+t)/2;
+    if(t<8||t>55)b[t]=s.w?'Q':'q';
+  }
+  if(low==='k'&&Math.abs(t-f)===2){const from=t>f?f+3:f-4,to=(f+t)/2;b[to]=b[from];b[from]='.'}
+  for(const [sq,r] of [[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(f===sq||t===sq)for(const x of r)c=c.replace(x,'');
+  return {b,w:!s.w,c,ep};
+}
+const cxCheck=(s,w)=>cxAttacked(s.b,s.b.indexOf(w?'K':'k'),!w);
+const cxLegal=s=>cxPseudo(s).filter(m=>!cxCheck(cxMove(s,m),s.w));
+const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+function cxScore(s){let v=0;s.b.forEach((p,i)=>{if(p==='.')return;const x=(i&7)-3.5,y=(i>>3)-3.5,t=p.toLowerCase();const n=VAL[t]+(t==='k'?0:12-2*(Math.abs(x)+Math.abs(y)));v+=cxW(p)?n:-n});return s.w?v:-v}
+function cxSearch(s,d,a,z){
+  if(!d)return cxScore(s);
+  const l=cxLegal(s);if(!l.length)return cxCheck(s,s.w)?-99999-d:0;
+  l.sort((x,y)=>(s.b[y[1]]!=='.')-(s.b[x[1]]!=='.'));
+  for(const m of l){const v=-cxSearch(cxMove(s,m),d-1,-z,-a);if(v>=z)return v;if(v>a)a=v}
+  return a;
+}
+const LEVELS=[['ง่าย',0,1],['กลาง',2,3],['ยาก',3,5]];
+function cxBot(s,level){
+  const l=cxLegal(s),d=LEVELS[level][1];
+  if(!d){const cap=l.filter(m=>s.b[m[1]]!=='.');const p=cap.length&&Math.random()<.4?cap:l;return p[Math.random()*p.length|0]}
+  let best,bv=-1e9;for(const m of l){const v=-cxSearch(cxMove(s,m),d-1,-1e9,1e9)+Math.random()*8;if(v>bv){bv=v;best=m}}
+  return best;
+}
+const GLYPH={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let cx=null;
+function cxBoard(b,sel,dots,click){
+  return `<div class="cxb">${b.map((p,i)=>`<button class="${((i&7)+(i>>3))%2?'dk':'lt'}${i===sel?' sel':''}${dots.includes(i)?' dot':''}" ${click?`onclick="${click}(${i})"`:''}>${p==='.'?'':`<span class="${cxW(p)?'wp':'bp'}">${GLYPH[p.toLowerCase()]}\uFE0E</span>`}</button>`).join('')}</div>`;
+}
+function chessMenu(){
+  cx=null;
+  const top=Object.values(db.users).filter(u=>u.chess>0).sort((a,b)=>b.chess-a.chess).slice(0,10);
+  show(`${hud()}<h2>♟️ หมากรุก</h2><p>คุณเล่นฝั่งขาว เลือกความยาก</p>${LEVELS.map(([n,,pt],i)=>btn(`${n} (ชนะได้ ${pt} แต้ม)`,`cxNew(${i})`,['w','p','d'][i])).join('')}${btn('📘 บทสอน','cxLearn()','gold')}<div class="c"><h2>🏆 อันดับหมากรุก 1–10</h2>${top.map((u,i)=>`<p>${['🥇','🥈','🥉'][i]||i+1+'.'} ${nm(u)} · ${u.chess} แต้ม</p>`).join('')||'<p>ยังไม่มีใครได้แต้ม มาเป็นคนแรกกัน</p>'}</div>${btn('กลับหมู่บ้าน','menu()','w')}`);
+}
+function cxNew(level){cx={s:cxStart(),level,sel:-1,over:''};cxDraw()}
+function cxDraw(){
+  const {s,sel,over,level}=cx,dots=sel<0?[]:cxLegal(s).filter(m=>m[0]===sel).map(m=>m[1]);
+  show(`<div data-cx><h2>♟️ บอทระดับ${LEVELS[level][0]}</h2><div class="msg">${over||(!s.w?'บอทกำลังคิด...':cxCheck(s,true)?'คุณโดนรุก! ⚠️':'ตาของคุณ')}</div>${cxBoard(s.b,sel,dots,'cxTap')}${btn(over?'เล่นใหม่':'ยอมแพ้ / เปลี่ยนระดับ','chessMenu()',over?'p':'w')}${btn('กลับหมู่บ้าน','menu()','w')}</div>`);
+}
+function cxTap(i){
+  const g=cx;if(!g||g.over||!g.s.w)return;const y=scrollY;
+  const m=cxLegal(g.s).find(m=>m[0]===g.sel&&m[1]===i);
+  if(!m){g.sel=cxMine(g.s.b[i],true)?i:-1;cxDraw();return scrollTo(0,y)}
+  g.s=cxMove(g.s,m);g.sel=-1;const done=cxEnd(g);cxDraw();scrollTo(0,y);
+  if(!done)setTimeout(()=>{if(cx!==g||!$('[data-cx]'))return;const y2=scrollY;g.s=cxMove(g.s,cxBot(g.s,g.level));cxEnd(g);cxDraw();scrollTo(0,y2)},300);
+}
+function cxEnd(g){
+  if(cxLegal(g.s).length&&g.s.b.filter(p=>p!=='.').length>2)return false;
+  if(!cxCheck(g.s,g.s.w)||g.s.b.filter(p=>p!=='.').length===2)g.over='เสมอ 🤝';
+  else if(g.s.w)g.over='รุกจน! บอทชนะ ลองใหม่นะ';
+  else{const u=U(),pt=LEVELS[g.level][2];u.chess=(u.chess||0)+pt;save();party(30);g.over=`รุกจน! คุณชนะ 🏆 +${pt} แต้ม`}
+  return true;
+}
+const LESSONS=[['k','ขุน','เดินได้รอบตัว 1 ช่อง ถ้าขุนโดนรุกจนหนีไม่ได้จะแพ้'],['q','ควีน','เดินตรงหรือทแยงกี่ช่องก็ได้ เป็นตัวที่แรงที่สุด'],['r','เรือ','เดินตรงแนวตั้งหรือแนวนอนกี่ช่องก็ได้'],['b','บิชอป','เดินทแยงกี่ช่องก็ได้'],['n','ม้า','เดินเป็นรูปตัว L และกระโดดข้ามตัวอื่นได้'],['p','เบี้ย','เดินหน้า 1 ช่อง ตาแรกเดินได้ 2 ช่อง กินทแยง สุดกระดานเลื่อนเป็นควีน']];
+function cxLearn(k=0){
+  const [t,n,text]=LESSONS[k],b=Array(64).fill('.'),at=t==='p'?52:35;b[at]=t.toUpperCase();
+  if(t==='p'){b[43]='p'}
+  const dots=cxPseudo({b,w:true,c:'',ep:-1}).map(m=>m[1]);
+  show(`<h2>📘 บทสอน: ${n}</h2><div class="tabs">${LESSONS.map((l,i)=>`<button class="${i===k?'gold':'w'}" onclick="cxLearn(${i})">${l[1]}</button>`).join('')}</div><p>${text}</p>${cxBoard(b,at,dots,'')}<div class="c"><b>กติกาสำคัญ</b><p>รุก คือขุนกำลังจะโดนกิน ต้องแก้ทันที · รุกจน คือแก้ไม่ได้ = แพ้ · เข้าป้อม คือเดินขุน 2 ช่องไปหาเรือ เมื่อทั้งคู่ยังไม่เคยเดิน</p></div>${btn('ลองเล่นกับบอท','cxNew(0)','p')}${btn('กลับ','chessMenu()','w')}`);
+}
+
+/* ===== ใครเล่นวันนี้ (แสดงในแผงแอดมิน) ===== */
+const adminSeen=admin;
+admin=async function(...x){
+  await adminSeen(...x);
+  const day=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok'}),today=day(Date.now());
+  const l=Object.values(db.users).filter(u=>u.lastAt&&!u.isAdmin&&day(u.lastAt)===today).sort((a,b)=>b.lastAt-a.lastAt);
+  const h=$('#atabs');if(!h)return;
+  h.insertAdjacentHTML('afterend',`<div class="c"><b>🟢 เล่นวันนี้ ${l.length} คน</b>${l.map(u=>`<p>${esc(u.name)} · ล่าสุด ${new Date(u.lastAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})} น.</p>`).join('')||'<p>ยังไม่มีใครเข้า</p>'}</div>`);
+  sortAdmin();
+};
 </script>
 </body>
 </html>
