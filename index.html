@@ -240,7 +240,7 @@ function wear(i){const u=U();u.pf=pf(u);u.pf.ev=i;save();gacha()}
 const avatar=u=>{const p=pf(u),ev=live()&&(u.ev||[]).includes(p.ev)?EVT[p.ev]:null,k=FR[p.sk]&&(u.fr||[]).includes(p.sk)?FR[p.sk]:null;
   const [icon,bd,glow]=ev?[ev[0],ev[2],ev[3]]:k?[k[3],'6px '+(k[1]?'ridge ':'solid ')+k[2],k[1]?(k[1]===3?'#ffc400':k[2]):'']:isP(u)?['','6px ridge #ffc400','#ffc400']:['',PF.frame[p.frame],''];
   return `<span class="${!ev&&k&&k[1]===9?'ring ring-'+p.sk:''}" style="position:relative;display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:var(--card);font-size:26px;border:${bd};box-shadow:${glow?'0 0 14px 4px '+glow:'none'}">${xOwn(u,p.xe)||PF.e[p.e]}${icon?`<i style="position:absolute;right:-10px;bottom:-10px;font-size:24px;font-style:normal">${icon}</i>`:''}</span>`};
-const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;background:${xOwn(u,pf(u).xb)||PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${nm(u)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
+const profile=(u,info)=>{const P=isP(u),b=pf(u).banner;return `<div class="c" style="display:flex;gap:10px;align-items:center;${xOwn(u,pf(u).xb)?'padding-top:48px;box-shadow:inset 0 0 18px #0006,0 4px 0 var(--ink);':''}background:${xOwn(u,pf(u).xb)||PF.banner[b>5&&!P?0:b]}">${avatar(u)}<div style="background:var(--card);border-radius:14px;padding:6px 10px;flex:1;min-width:0;overflow-wrap:anywhere"><b style="color:${PF.color[pf(u).color]}">${P?'👑 ':''}${nm(u)}</b>${P?' <small style="background:#111;color:#ffd84d;border-radius:8px;padding:0 6px">PREMIUM</small>':''}<br>${info}</div></div>`};
 const hud=()=>{const u=U();return profile(u,`เลเวล ${lvText(u)} · ⭐${u.stars} · 🪙${coin(u)}<br>${'❤️'.repeat(u.hearts)} <b>${u.score}</b> คะแนน`)};
 function editProfile(){
   const u=U(),p=pf(u),row=(title,k,draw)=>`<div class="c"><b>${title}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${PF[k].map((v,i)=>`<button class="w ${p[k]===i?'on':''}" style="padding:4px;${draw(v)[0]}" onclick="setPf('${k}',${i})">${draw(v)[1]}</button>`).join('')}</div></div>`;
@@ -1185,7 +1185,7 @@ function exDone(){
   (u.chs=u.chs||{})[ex]=Math.max(u.chs[ex]||0,u.exw?u.exw>1?1:2:3);save();party(30);exScreen(`ผ่าน ${EX[ex].n} แล้ว 🎉 ${m}`);
 }
 
-function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>x[2]&&(!x[3]||Date.now()<x[3])&&(!x[4]||shopOpen())).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:36px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.nyw||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
+function xShop(){const u=U();return '<h2>✨ ของพิเศษ</h2>'+Object.entries(XI).filter(([k,x])=>x[2]&&(!x[3]||Date.now()<x[3])&&(!x[4]||shopOpen())).map(([k,[n,v,p]])=>`<div class="c" style="padding:6px 8px"><div style="font-size:28px;min-height:72px;border-radius:10px;${k[0]==='b'?'background:'+v:''}">${k[0]==='e'?v:k[0]==='c'?`<b class="nm nm-${v}">${esc(U().name)}</b>`:''}</div><b>${n}</b> · ${p} 🪙<div class="grid">${[...(u.own||[]),...(u.nyw||[])].includes(k)?btn('✅ มีแล้ว','storeScreen()','w'):btn('ซื้อ',`buyX('${k}')`,'gold')}</div></div>`).join('')}
 async function buyX(k){
   await walletSync();
   const {error}=await sb.rpc('buy_item',{item_key:k});
@@ -1783,6 +1783,45 @@ admin=async function(...x){
   h.insertAdjacentHTML('afterend',`<div class="c"><b>🟢 เล่นวันนี้ ${l.length} คน</b>${l.map(u=>`<p>${esc(u.name)} · ล่าสุด ${new Date(u.lastAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})} น.</p>`).join('')||'<p>ยังไม่มีใครเข้า</p>'}</div>`);
   sortAdmin();
 };
+</script>
+<style>
+@keyframes xup{from{background-position:0 0,40px 0,0 0}to{background-position:0 -380px,40px -260px,0 0}}
+@keyframes xsea{from{background-position:0 100%,60px 100%,0 0,30px 0,0 0,0 0}to{background-position:-320px 100%,390px 100%,0 -300px,30px -200px,0 0,0 0}}
+@media(prefers-reduced-motion:reduce){[style*="xup"],[style*="xsea"]{animation:none!important}}
+.nm-candy{background-image:linear-gradient(90deg,#ec4899,#8b5cf6,#06b6d4,#ec4899)}
+.nm-thunder{background-image:linear-gradient(90deg,#1d4ed8,#facc15,#1d4ed8)}
+</style>
+<script>
+/* ===== ของใหม่ในร้าน: เปิด 10 ม.ค. 2027 (แอดมินเห็นก่อน) ===== */
+const NEW_AT=Date.parse('2027-01-10T00:00:00+07:00');
+const newOpen=()=>Date.now()>=NEW_AT||!!(me&&U()&&isAd(U()));
+const anim=';animation:xbg 4s ease-in-out infinite alternate';
+[['emoji:penguin','เพนกวิน','🐧',800],
+['emoji:tiger','เสือน้อย','🐯',1200],
+['emoji:rocket','จรวด','🚀',1800],
+['banner:balloon','แบนเนอร์ลูกโป่ง','radial-gradient(circle at 20% 35%,#ff5d8f 0 9%,transparent 10%),radial-gradient(circle at 55% 65%,#ffd60a 0 8%,transparent 9%),radial-gradient(circle at 82% 30%,#7c5cff 0 10%,transparent 11%),linear-gradient(#9bdcff,#e0f6ff)'+anim,1500],
+['banner:ocean','แบนเนอร์ทะเลลึก','linear-gradient(160deg,#67e8f9,#0284c7,#0c1e5b,#0284c7);background-size:220% 220%'+anim,2000],
+['color:candy','ชื่อลูกกวาด','candy',1000],
+['color:thunder','ชื่อสายฟ้า','thunder',1800]
+].forEach(([k,n,v,price])=>{
+  XI[k]=[n,v,0];
+  // ราคาเป็น 0 = ยังไม่ขึ้นในร้าน
+  Object.defineProperty(XI[k],2,{get:()=>newOpen()?price:0});
+});
+
+/* ===== แบนเนอร์หลายชั้นแบบมีมิติ ===== */
+const orb=(g,x,y,r,c)=>{const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.25,c);q.addColorStop(1,'#1b1450');g.fillStyle=q};
+const balloons=(list,alpha)=>spaceArt(260,260,g=>{g.globalAlpha=alpha;for(const [x,y,r,c] of list){
+  g.strokeStyle='#ffffffcc';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y+r*1.15);g.bezierCurveTo(x-8,y+r*1.7,x+8,y+r*2,x,y+r*2.5);g.stroke();
+  orb(g,x,y,r*1.15,c);g.beginPath();g.ellipse(x,y,r,r*1.18,0,0,7);g.fill();
+  g.fillStyle=c;g.beginPath();g.moveTo(x,y+r*1.12);g.lineTo(x-4,y+r*1.34);g.lineTo(x+4,y+r*1.34);g.fill()}});
+const bubbles=(n,max)=>spaceArt(200,200,g=>{for(let i=0;i<n;i++){const r=3+(i*7%max),x=r+2+(i*73%(196-2*r)),y=r+2+(i*131%(196-2*r));
+  g.fillStyle='#bff6ff30';g.strokeStyle='#e0fbffcc';g.lineWidth=1.3;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.22,0,7);g.fill()}});
+const wave=(top,bottom)=>spaceArt(200,60,g=>{const q=g.createLinearGradient(0,10,0,60);q.addColorStop(0,top);q.addColorStop(1,bottom);g.fillStyle=q;g.beginPath();g.moveTo(0,60);
+  for(let x=0;x<=200;x+=4)g.lineTo(x,24+13*Math.sin(x/200*Math.PI*2));g.lineTo(200,60);g.fill()});
+XI['banner:balloon'][1]=`${balloons([[55,60,28,'#ff4f86'],[185,150,32,'#ffc61a']],1)} 0 0/190px 190px,${balloons([[120,50,24,'#7c5cff'],[45,170,20,'#22c98a'],[215,120,18,'#2f9bff']],.65)} 40px 0/130px 130px,linear-gradient(#4aa8ff,#a9e0ff 60%,#ffd9ec);animation:xup 14s linear infinite`;
+XI['banner:ocean'][1]=`${wave('#0ea5c9','#075985')} 0 100%/160px 34px repeat-x,${wave('#67e8f9aa','#0369a1aa')} 60px 100%/110px 48px repeat-x,${bubbles(9,11)} 0 0/150px 150px,${bubbles(14,5)} 30px 0/100px 100px,linear-gradient(115deg,#0000 30%,#fff3 38%,#0000 46%,#0000 60%,#fff2 66%,#0000 74%),linear-gradient(#22d3ee,#0b4f8a 55%,#081a4d);animation:xsea 12s linear infinite`;
 </script>
 </body>
 </html>
