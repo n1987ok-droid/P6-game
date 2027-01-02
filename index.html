@@ -602,7 +602,19 @@ function punish(i){const bad=$('#bad').value,k=$('#snap').value,p=$('#np').value
 
 </script>
 <script>
-const sb=supabase.createClient('https://ujqsvepczeowmydrravw.supabase.co','sb_publishable_3uKsB9JBn_VuzrYRIBqRHQ_HmbhjLgh');
+/* กันฝังโค้ด: ล้างอักขระอันตรายจากข้อมูลผู้เล่นก่อนนำไปแสดง */
+const scrub=(v,re)=>typeof v==='string'?v.replace(re,''):Array.isArray(v)?v.map(x=>scrub(x,re)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k.replace(re,''),scrub(x,re)])):v;
+const cleanRow=r=>{if(r&&typeof r==='object'){if('data' in r)r.data=scrub(r.data,/[<>"'`&\\]/g);for(const k of ['name','display'])if(k in r)r[k]=scrub(r[k],/[<>]/g)}return r};
+async function safeFetch(url,opt){
+  const res=await fetch(url,opt);
+  if(!res.ok||!String(url).includes('/rest/v1/players'))return res;
+  const text=await res.text();let out=text;
+  try{const j=JSON.parse(text);out=JSON.stringify(Array.isArray(j)?j.map(cleanRow):cleanRow(j))}catch(e){}
+  return new Response(res.status===204?null:out,{status:res.status,statusText:res.statusText,headers:res.headers});
+}
+</script>
+<script>
+const sb=supabase.createClient('https://ujqsvepczeowmydrravw.supabase.co','sb_publishable_3uKsB9JBn_VuzrYRIBqRHQ_HmbhjLgh',{global:{fetch:safeFetch}});
 let myId=null,timer=0,busy=false;
 const mail=async n=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)+'@p6game.app';
 const clean=u=>{const {pass,log,snaps,isAdmin,coins,synced,...d}=u;return d};
@@ -1000,7 +1012,7 @@ async function oDecide(id,ok){
   const {data:row}=await sb.from('players').select('name,data').eq('id',id).maybeSingle();
   if(!row||!row.data.req)return admin('ไม่มีคำขอนี้แล้ว');
   const req=row.data.req;
-  if(!ok&&req.coins>0){const {error}=await sb.rpc('admin_grant',{target_name:row.name,amt:req.coins});if(error)return admin('คืนเหรียญไม่สำเร็จ ยังไม่ได้ปฏิเสธ')}
+  if(!ok&&req.coins>0){const {error}=await sb.rpc('admin_grant',{target_name:row.name,amt:Math.min(req.coins,100)});if(error)return admin('คืนเหรียญไม่สำเร็จ ยังไม่ได้ปฏิเสธ')}
   const r=await editPlayer(id,s=>{if(!s.req)return s;const {req:_,...rest}=s;rest.decided={at:req.at};if(ok){rest.prem=Math.max(Date.now(),rest.prem||0)+30*864e5;if(req.sale)rest.fr=[...new Set([...(rest.fr||[]),'black'])]}return rest});
   admin(r?(ok?'อนุมัติแล้ว ✅':'ปฏิเสธแล้ว (คืนเหรียญแล้ว)'):'ไม่สำเร็จ ลองใหม่');
 }
@@ -1472,9 +1484,9 @@ admin=async function(...x){
 
 /* ===== นับถอยหลังอัปเดตใหญ่ ===== */
 const BIG_AT=Date.parse('2027-02-05T00:00:00+07:00');
-const SPOILS=[['2027-01-10','🛍️ ของใหม่ในร้านค้า'],['2027-01-17','✨ เอฟเฟกต์เพิ่มเติม'],['2027-01-24','📱 โหมดแนวนอน'],['2027-01-31','🧍 โลก 3D เห็นตัวละครเพื่อน และสลับโหมดได้'],['2027-02-07','💘 ต่อไป: อีเวนต์วาเลนไทน์ 14 ก.พ.']];
+const SPOILS=[['2027-01-10','🛍️ ของใหม่ในร้านค้า'],['2027-01-17','✨ เอฟเฟกต์เพิ่มเติม'],['2027-01-24','📱 โหมดแนวนอน'],['2027-02-07','💘 ต่อไป: อีเวนต์วาเลนไทน์ 14 ก.พ.']];
 function leftText(){const t=BIG_AT-Date.now();if(t<=0)return 'ถึงวันอัปเดตแล้ว 🎉';const m=Math.floor(t/6e4);return `${Math.floor(m/1440)} วัน ${Math.floor(m/60)%24} ชม. ${m%60} นาที`}
-function bigCard(){return `<div class="c"><b>⏳ อัปเดตใหญ่ 5 ก.พ.</b><h2 id="bigLeft">${leftText()}</h2>${SPOILS.map(([d,n])=>{const at=Date.parse(d+'T00:00:00+07:00');return `<p>${Date.now()>=at?n:`❓ เปิดสปอย ${new Date(at).toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'})}`}</p>`}).join('')}</div>`}
+function bigCard(){return `<div class="c"><b>⏳ อัปเดตใหญ่ 5 ก.พ.</b><h2 id="bigLeft">${leftText()}</h2>${SPOILS.map(([d,n])=>{const at=Date.parse(d+'T00:00:00+07:00');return `<p>${n}</p>`}).join('')}</div>`}
 setInterval(()=>{const e=$('#bigLeft');if(e)e.textContent=leftText()},30000);
 
 /* ===== ปิดปรับปรุง (แอดมินเปิดปิดเอง) ===== */
